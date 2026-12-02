@@ -62,6 +62,37 @@ To strengthen underrepresented vehicle classes exclusively within the **`train`*
 
 ---
 
+## 📊 Phase 1 Results: 3-Source Centralized YOLO11s Baseline
+
+Trained on Google Colab **Tesla T4** (`imgsz=800`, `batch=24`, `cls=0.8`, `mosaic=1.0`, `mixup=0.15`, `copy_paste=0.15`, `cos_lr=True`, `patience=15`) over the **21,908** augmented training images and evaluated on the untouched **1,535** multi-source validation split (`635` UA-DETRAC, `600` MIO-TCD, `300` COCO 2017; **8,917** ground-truth boxes). Training converged cleanly and early-stopped at epoch 38 (**best weights at epoch 23**).
+
+### Per-Class Validation Performance (`best.pt`, `imgsz=800`)
+
+| Class | Val Images | Val Boxes | Precision | Recall | **mAP@50** | **mAP@50-95** |
+|---|---:|---:|---:|---:|---:|---:|
+| **`car`** | 1,248 | 6,670 | 0.9086 | 0.9126 | **0.9397** | **0.7068** |
+| **`motorcycle`** | 377 | 562 | 0.8892 | 0.7424 | **0.8396** | **0.5307** |
+| **`bus`** | 429 | 614 | 0.8756 | 0.9186 | **0.9340** | **0.8262** |
+| **`truck`** | 903 | 1,071 | 0.8554 | 0.7003 | **0.7983** | **0.6308** |
+| **ALL (Mean)** | **1,535** | **8,917** | **0.8822** | **0.8184** | **0.8779** | **0.6736** |
+
+### Real-World Unseen Test Photo Inference (`test_photo.jpg`)
+
+Evaluated directly on an independent, high-density multi-lane highway scene ([`test_photo.jpg`](test_photo.jpg)) using [`src/infer_test_photo.py`](src/infer_test_photo.py) (`imgsz=800`, `conf=0.25`, `iou=0.45`, `agnostic_nms=True`):
+
+* **Total Vehicles Detected:** **32** (`20` `car` avg conf `0.605`, `9` `truck` avg conf `0.484`, `3` `bus` avg conf `0.512`, `0` `motorcycle`)
+* Structured detection output saved to [`docs/test_photo_detections.json`](docs/test_photo_detections.json) and standalone annotated prediction to [`docs/test_photo_prediction.jpg`](docs/test_photo_prediction.jpg).
+
+![Test Photo Comparison — Original vs YOLO11s 3-Source Prediction](docs/test_photo_comparison.jpg)
+
+### Training Curves & Normalized Confusion Matrix
+
+| Training & Validation Curves | Normalized Confusion Matrix |
+|---|---|
+| ![Training Curves](docs/phase1_results/results.png) | ![Confusion Matrix](docs/phase1_results/confusion_matrix_normalized.png) |
+
+---
+
 ## 📁 Directory Structure
 
 ```text
@@ -76,14 +107,20 @@ fed-traffic-vision/
 │   │   ├── prepare_coco_subset.py          # COCO 2017 targeted minority fetcher
 │   │   ├── augment_minority.py             # Train-only 12-recipe traffic augmentation engine
 │   │   └── build_unified_dataset.py        # 3-source unified dataset orchestrator
-│   └── federated/                          # Phase 2: Flower FL client/server modules
+│   ├── federated/                          # Phase 2: Flower FL client/server modules
+│   └── infer_test_photo.py                 # Standalone inference & comparison visualizer
 ├── docs/
 │   ├── augmentation_preview.jpg            # Visual 3x4 grid of traffic augmentation recipes
-│   └── augmentation_report.json            # Per-class and ratio augmentation report
+│   ├── augmentation_report.json            # Per-class and ratio augmentation report
+│   ├── test_photo_prediction.jpg           # Annotated YOLO11s prediction on test_photo.jpg
+│   ├── test_photo_comparison.jpg           # Side-by-side Original vs Prediction figure
+│   ├── test_photo_detections.json          # Structured bounding-box & confidence report
+│   └── phase1_results/                     # Phase 1 training plots & per_class_metrics.json
 ├── notebooks/
-│   └── 01_centralized_3source_yolo11s.ipynb # Colab T4 3-source training notebook
+│   └── 01_centralized_3source_yolo11s.ipynb # Colab T4 3-source training notebook (executed)
 ├── test_samples/
 │   └── user_test_photo.jpg                 # Independent real-world traffic test image
+├── test_photo.jpg                          # User-supplied highway test image
 ├── detrac_xml_annotations.zip              # Official UA-DETRAC XML annotation archive
 ├── requirements.txt
 └── README.md
