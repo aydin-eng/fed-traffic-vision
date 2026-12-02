@@ -1,4 +1,4 @@
-"""Unified 3-source dataset orchestrator: UA-DETRAC + MIO-TCD Localization + COCO 2017."""
+"""Unified multi-source dataset orchestrator: UA-DETRAC + MIO-TCD + COCO 2017 (+ optional VisDrone2019)."""
 
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ from src.data.common import CLASS_NAMES, write_data_yaml
 from src.data.prepare_coco_subset import parse_args as coco_parse_args, run_coco
 from src.data.prepare_detrac import parse_args as detrac_parse_args, run_detrac
 from src.data.prepare_miotcd import parse_args as miotcd_parse_args, run_miotcd
+from src.data.prepare_visdrone import parse_args as visdrone_parse_args, run_visdrone
 
 
 def print_unified_report(out_dir: str) -> None:
@@ -29,7 +30,7 @@ def print_unified_report(out_dir: str) -> None:
         rows = list(csv.DictReader(f))
 
     print("\n" + "=" * 78)
-    print("  UNIFIED 3-SOURCE DATASET FINAL REPORT (UA-DETRAC + MIO-TCD + COCO 2017)")
+    print("  UNIFIED MULTI-SOURCE DATASET FINAL REPORT")
     print("=" * 78)
     for sp in ("train", "val", "test"):
         sp_rows = [r for r in rows if r["split"] == sp]
@@ -58,6 +59,9 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     p.add_argument("--coco-cache-dir", default="coco_cache")
     p.add_argument("--coco-max-train", type=int, default=2000)
     p.add_argument("--coco-max-val", type=int, default=300)
+    p.add_argument("--visdrone-cache-dir", default="visdrone_cache")
+    p.add_argument("--visdrone-max-train", type=int, default=0, help="4th source VisDrone train frames (0 to skip).")
+    p.add_argument("--visdrone-max-val", type=int, default=0, help="4th source VisDrone val frames (0 keeps 3-source val).")
     p.add_argument("--rare-copies", type=int, default=1, help="Train minority augmentation copies (0 to disable).")
     p.add_argument("--seed", type=int, default=42)
     args = p.parse_args(argv)
@@ -107,7 +111,19 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
         ]
         run_coco(coco_parse_args(c_args))
 
-    # 4. Optional minority augmentation (train only)
+    # 4. Optional VisDrone2019-DET 4th source (quality-filtered elevated traffic)
+    if args.visdrone_max_train > 0 or args.visdrone_max_val > 0:
+        v_args = [
+            "--out-dir", args.out_dir,
+            "--cache-dir", args.visdrone_cache_dir,
+            "--max-train", str(args.visdrone_max_train),
+            "--max-val", str(args.visdrone_max_val),
+            "--seed", str(args.seed),
+            "--append-metadata",
+        ]
+        run_visdrone(visdrone_parse_args(v_args))
+
+    # 5. Optional minority augmentation (train only)
     if args.rare_copies > 0:
         augment_minority_train(args.out_dir, rare_copies=args.rare_copies, seed=args.seed)
 

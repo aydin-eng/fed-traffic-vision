@@ -3,8 +3,9 @@
 
 **Fed-Traffic-Vision** is a modular deep learning framework that unifies **three complementary public traffic datasets** to address class imbalance and domain shift in real-world traffic surveillance cameras, serving as the foundation for **Flower (`flwr`)**–based **Cross-Domain Federated Learning**.
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aydin-eng/fed-traffic-vision/blob/main/notebooks/01_centralized_3source_yolo11s.ipynb)
-[![YOLO11](https://img.shields.io/badge/Model-YOLO11s-orange.svg)](https://docs.ultralytics.com/)
+[![Open In Colab (Phase 1: 3-Source YOLO11s)](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aydin-eng/fed-traffic-vision/blob/main/notebooks/01_centralized_3source_yolo11s.ipynb)
+[![Open In Colab (Phase 1.5: 4-Source YOLO11m 960px)](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aydin-eng/fed-traffic-vision/blob/main/notebooks/02_centralized_4source_yolo11m_960.ipynb)
+[![YOLO11](https://img.shields.io/badge/Model-YOLO11s%20%7C%20YOLO11m-orange.svg)](https://docs.ultralytics.com/)
 [![Flower FL](https://img.shields.io/badge/Federated-Flower-blueviolet.svg)](https://flower.ai/)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 
@@ -105,8 +106,9 @@ fed-traffic-vision/
 │   │   ├── prepare_detrac.py               # UA-DETRAC adaptive & masked extractor
 │   │   ├── prepare_miotcd.py               # MIO-TCD Localization extractor
 │   │   ├── prepare_coco_subset.py          # COCO 2017 targeted minority fetcher
+│   │   ├── prepare_visdrone.py             # Quality-filtered VisDrone2019 4th-source extractor
 │   │   ├── augment_minority.py             # Train-only 12-recipe traffic augmentation engine
-│   │   └── build_unified_dataset.py        # 3-source unified dataset orchestrator
+│   │   └── build_unified_dataset.py        # Multi-source unified dataset orchestrator
 │   ├── federated/                          # Phase 2: Flower FL client/server modules
 │   └── infer_test_photo.py                 # Standalone inference & comparison visualizer
 ├── docs/
@@ -117,7 +119,8 @@ fed-traffic-vision/
 │   ├── test_photo_detections.json          # Structured bounding-box & confidence report
 │   └── phase1_results/                     # Phase 1 training plots & per_class_metrics.json
 ├── notebooks/
-│   └── 01_centralized_3source_yolo11s.ipynb # Colab T4 3-source training notebook (executed)
+│   ├── 01_centralized_3source_yolo11s.ipynb     # Phase 1: Colab T4 3-source YOLO11s (87.79% mAP@50)
+│   └── 02_centralized_4source_yolo11m_960.ipynb # Phase 1.5: 4-source YOLO11m @ 960px (90%+ target)
 ├── test_samples/
 │   └── user_test_photo.jpg                 # Independent real-world traffic test image
 ├── test_photo.jpg                          # User-supplied highway test image

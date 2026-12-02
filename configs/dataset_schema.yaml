@@ -38,3 +38,16 @@ sources:
       4: 1   # motorcycle -> motorcycle
       6: 2   # bus -> bus
       8: 3   # truck -> truck
+
+  visdrone2019:
+    domain_role: "Client 4 - Elevated / Overpass High-Density Traffic (Quality-Filtered)"
+    category_id_map:
+      4: 0   # car -> car
+      5: 0   # van -> car
+      10: 1  # motor -> motorcycle
+      9: 2   # bus -> bus
+      6: 3   # truck -> truck
+    quality_filters:
+      min_side_px: 14
+      min_area_px2: 220
+      max_occlusion: 1   # exclude heavy (>50%) occlusion
