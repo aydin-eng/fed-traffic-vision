@@ -24,19 +24,21 @@ All sources are harmonized into a canonical 4-class YOLO schema (`car`, `motorcy
 
 ---
 
-## 🌐 Two-Phase Project Roadmap
+## 🌐 Two-Semester Project Roadmap
 
-### Phase 1: 3-Source Balanced Centralized Baseline (Ready)
+### Semester 1: Multi-Source Centralized Detector Optimization (Active — **90.65% mAP@50 Achieved**)
 * **UA-DETRAC (`src/data/prepare_detrac.py`):** Video-level zero-leakage stratified splitting, class-aware adaptive frame sampling (dense on `truck` & `bus`), and `<ignored_region>` masking.
 * **MIO-TCD Localization (`src/data/prepare_miotcd.py`):** Minority-prioritized extraction (`motorcycle`, `single_unit_truck`, `articulated_truck`) from 137,743 North American fixed highway/intersection CCTV frames.
 * **COCO 2017 Targeted Subset (`src/data/prepare_coco_subset.py`):** Downloads only the 241 MB annotation bundle and fetches selected minority-vehicle street images in parallel without downloading the full 18 GB archive.
-* **Colab T4 Pipeline (`notebooks/01_centralized_3source_yolo11s.ipynb`):** End-to-end `YOLO11s` (`imgsz=800`) training with per-class evaluation and automated Google Drive backup.
+* **VisDrone2019-DET Quality-Filtered (`src/data/prepare_visdrone.py`):** Adds 2,200 elevated/overpass high-density highway scenes while filtering sub-14px noisy specks and heavily occluded (`occlusion == 2`) boxes.
+* **Next Optimization Steps (Semester 1 Target: 92%+ mAP@50):** Stage-2 `960px` warm fine-tune from the `90.65%` `YOLO11m` checkpoint with targeted `motorcycle`/`bus` occlusion augmentation and `car↔truck` label auditing.
 
-### Phase 2: Cross-Domain Federated Learning (Next Stage)
+### Semester 2: Cross-Domain Federated Learning with Flower (`flwr`)
 Each dataset domain naturally models a realistic **Non-IID Federated Learning Client**:
 * **Client 1 (`ua_detrac`):** East Asian highway CCTV cameras (4 weather domains: `sunny`, `cloudy`, `night`, `rainy`)
 * **Client 2 (`mio_tcd`):** North American highway/intersection CCTV cameras (heavy commercial trucks & motorcycles)
 * **Client 3 (`coco2017`):** General street-level / multi-angle traffic cameras
+* **Client 4 (`visdrone2019`):** Elevated overpass / aerial high-density highway cameras
 
 Raw camera images remain local on each client; only model parameter updates are aggregated on the central server via **FedAvg / FedProx**.
 
@@ -60,6 +62,31 @@ To strengthen underrepresented vehicle classes exclusively within the **`train`*
 | **`bus`** | 3,184 | **9,534** | **2.99×** | `10.41:1 → 8.74:1` |
 | **`truck`** | 6,667 | **14,725** | **2.21×** | `4.97:1 → 5.66:1` |
 | **Total Train Images** | **8,810** | **21,908** *(+13,098)* | **2.49×** | `val` (`1,535`) & `test` (`2,397`) untouched |
+
+---
+
+## 🏆 Phase 1.5 Results (LATEST): 4-Source `YOLO11m @ 800px` (**90.65% mAP@50**)
+
+Combining the 3-source pool (`UA-DETRAC + MIO-TCD + COCO 2017`) with **2,200 quality-filtered VisDrone2019** elevated highway frames and upgrading to **`YOLO11m` (20.1M params)** (`35 epochs`, `imgsz=800`, `batch=12`, `nbs=64`) broke past the **90% mAP@50** milestone on the exact same 1,535-image multi-source validation benchmark while doubling real-world dense highway detections (`29 → 60 vehicles`).
+
+### Weekly Progression (Last Week Baseline → Latest 4-Source `YOLO11m`)
+
+| Stage / Model | Training Data | Overall **mAP@50** | **mAP@50-95** | `car` | `motorcycle` | `bus` | `truck` | `test_photo.jpg` |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| **v1 Baseline** (`YOLO11n`, 640px) | UA-DETRAC only | 68.4% | 49.1% | 86.3% | 0.0% | 81.5% | 37.4% | 31 vehicles (`0 bus`) |
+| **Phase 1** (`YOLO11s`, 800px) | 3-Source (DETRAC + MIO-TCD + COCO) | 87.79% | 67.36% | 93.97% | 83.96% | 93.40% | 79.83% | 29–32 vehicles (`3 bus`) |
+| **Phase 1.5 — Standard** (`YOLO11m`, 800px) | **4-Source (+ VisDrone filtered)** | **89.96%** | **68.74%** | **94.97%** | **83.97%** | **94.55%** | **86.35%** | 56 vehicles (`4 bus`) |
+| **Phase 1.5 — TTA / SAHI** (`YOLO11m`, 800px) | **4-Source (+ VisDrone filtered)** | **90.65%** | **69.69%** | **94.99%** | **84.48%** | **95.54%** | **87.58%** | **60 vehicles (`4 bus`, `15 truck`)** |
+
+### Visual 1-Week Evolution on Unseen Dense Highway (`test_photo.jpg`)
+
+![Weekly Model Evolution — v1 UA-DETRAC vs Phase 1 3-Source vs Phase 1.5 4-Source YOLO11m](docs/phase1_5_results/weekly_evolution_comparison.jpg)
+
+### Phase 1.5 Training Curves & Normalized Confusion Matrix (`YOLO11m`, 4-Source)
+
+| Training & Validation Curves (35 Epochs) | Normalized Confusion Matrix |
+|---|---|
+| ![Phase 1.5 Training Curves](docs/phase1_5_results/results.png) | ![Phase 1.5 Confusion Matrix](docs/phase1_5_results/confusion_matrix_normalized.png) |
 
 ---
 

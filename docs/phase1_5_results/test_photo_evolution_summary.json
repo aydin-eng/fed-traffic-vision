@@ -1,0 +1,33 @@
+{
+  "v1_ua_detrac": {
+    "total": 31,
+    "counts": {
+      "car": 24,
+      "truck": 7
+    }
+  },
+  "phase1_3source_yolo11s": {
+    "total": 29,
+    "counts": {
+      "car": 18,
+      "truck": 8,
+      "bus": 3
+    }
+  },
+  "phase1_5_4source_yolo11m_tta": {
+    "total": 60,
+    "counts": {
+      "car": 41,
+      "bus": 4,
+      "truck": 15
+    }
+  },
+  "phase1_5_4source_yolo11m_sahi": {
+    "total": 60,
+    "counts": {
+      "car": 41,
+      "bus": 4,
+      "truck": 15
+    }
+  }
+}
