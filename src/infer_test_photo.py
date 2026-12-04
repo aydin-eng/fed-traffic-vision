@@ -116,6 +116,8 @@ def build_comparison_figure(
     conf_thresh: float,
     imgsz: int,
     out_path: Path,
+    model_label: str = "YOLO11m 4-Source",
+    augment: bool = False,
 ) -> None:
     """Create a publication-ready side-by-side Original vs Prediction figure."""
     orig_rgb = cv2.cvtColor(orig_bgr, cv2.COLOR_BGR2RGB)
@@ -129,9 +131,10 @@ def build_comparison_figure(
     axes[0].axis("off")
 
     total = sum(counts.values())
+    tta_suffix = " + TTA" if augment else ""
     axes[1].imshow(pred_rgb)
     axes[1].set_title(
-        f"YOLO11s 3-Source Prediction (imgsz={imgsz}, conf≥{conf_thresh:.2f}) — {total} Vehicles Detected",
+        f"{model_label}{tta_suffix} (imgsz={imgsz}, conf≥{conf_thresh:.2f}) — {total} Vehicles Detected",
         color="#f8fafc",
         fontsize=13,
         fontweight="bold",
@@ -148,7 +151,7 @@ def build_comparison_figure(
         else:
             summary_parts.append(f"{cls}: 0")
     footer = (
-        "Phase 1 Centralized Baseline (UA-DETRAC + MIO-TCD + COCO 2017, 21,908 augmented train frames)  |  "
+        "Primary 4-Source Model (UA-DETRAC + MIO-TCD + COCO 2017 + VisDrone2019)  |  "
         + "   •   ".join(summary_parts)
     )
     fig.text(
@@ -169,15 +172,17 @@ def build_comparison_figure(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Evaluate trained YOLO11s weights on a test traffic image.")
-    parser.add_argument("--weights", type=Path, default=Path("runs/yolo11s_3source_exp/weights/best.pt"))
+    parser = argparse.ArgumentParser(description="Evaluate trained 4-source YOLO11m traffic detector on a test image.")
+    parser.add_argument("--weights", type=Path, default=Path("runs/yolo11m_4source_800/weights/best.pt"))
     parser.add_argument("--image", type=Path, default=Path("test_photo.jpg"))
     parser.add_argument("--out-pred", type=Path, default=Path("docs/test_photo_prediction.jpg"))
     parser.add_argument("--out-comparison", type=Path, default=Path("docs/test_photo_comparison.jpg"))
     parser.add_argument("--out-json", type=Path, default=Path("docs/test_photo_detections.json"))
     parser.add_argument("--imgsz", type=int, default=800)
-    parser.add_argument("--conf", type=float, default=0.25)
+    parser.add_argument("--conf", type=float, default=0.30)
     parser.add_argument("--iou", type=float, default=0.45)
+    parser.add_argument("--augment", action="store_true", help="Enable Ultralytics Test-Time Augmentation (TTA).")
+    parser.add_argument("--model-label", type=str, default="YOLO11m 4-Source")
     args = parser.parse_args()
 
     orig_bgr = load_image_unicode(args.image)
@@ -189,6 +194,7 @@ def main() -> None:
         conf=args.conf,
         iou=args.iou,
         agnostic_nms=True,
+        augment=args.augment,
         verbose=False,
     )
     res = results[0]
@@ -234,6 +240,8 @@ def main() -> None:
         conf_thresh=args.conf,
         imgsz=args.imgsz,
         out_path=args.out_comparison,
+        model_label=args.model_label,
+        augment=args.augment,
     )
 
     report = {
@@ -244,6 +252,7 @@ def main() -> None:
             "imgsz": args.imgsz,
             "conf": args.conf,
             "iou": args.iou,
+            "augment": args.augment,
         },
         "total_detections": len(detections),
         "counts_by_class": counts,

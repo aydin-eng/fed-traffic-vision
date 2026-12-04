@@ -47,7 +47,7 @@ def print_unified_report(out_dir: str) -> None:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> None:
-    p = argparse.ArgumentParser(description="Build unified 3-source traffic detection dataset.")
+    p = argparse.ArgumentParser(description="Build unified 4-source traffic detection dataset (UA-DETRAC + MIO-TCD + COCO 2017 + VisDrone2019).")
     p.add_argument("--out-dir", default="unified_traffic_dataset")
     p.add_argument("--detrac-annot-zip", default="detrac_xml_annotations.zip")
     p.add_argument("--detrac-images-zip", default=None)
@@ -60,9 +60,9 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     p.add_argument("--coco-max-train", type=int, default=2000)
     p.add_argument("--coco-max-val", type=int, default=300)
     p.add_argument("--visdrone-cache-dir", default="visdrone_cache")
-    p.add_argument("--visdrone-max-train", type=int, default=0, help="4th source VisDrone train frames (0 to skip).")
+    p.add_argument("--visdrone-max-train", type=int, default=2200, help="4th source VisDrone train frames (default: 2200, 0 to skip).")
     p.add_argument("--visdrone-max-val", type=int, default=0, help="4th source VisDrone val frames (0 keeps 3-source val).")
-    p.add_argument("--rare-copies", type=int, default=1, help="Train minority augmentation copies (0 to disable).")
+    p.add_argument("--rare-copies", type=int, default=0, help="Train minority augmentation copies (0 to disable).")
     p.add_argument("--seed", type=int, default=42)
     args = p.parse_args(argv)
 
