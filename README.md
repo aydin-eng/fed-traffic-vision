@@ -38,11 +38,17 @@ Our primary production model ([`notebooks/02_centralized_4source_yolo11m_960.ipy
 | **`truck`** | 903 | 1,071 | 0.8490 | 0.7823 | **0.8758** | **0.6962** |
 | **ALL (Mean)** | **1,535** | **8,917** | **0.8904** | **0.8319** | **0.9065** | **0.6969** |
 
-### Real-World Unseen Highway Inference (`test_photo.jpg`)
+### Real-World Unseen Traffic Inference (`test_photo.jpg` & `image.png`)
 
-Evaluated directly on an independent, high-density multi-lane highway scene ([`test_photo.jpg`](test_photo.jpg)) using [`src/infer_test_photo.py`](src/infer_test_photo.py) (`--augment`, `imgsz=800`, `conf=0.30`, `iou=0.45`):
+Evaluated directly on two independent, high-density real-world traffic scenes using [`src/infer_test_photo.py`](src/infer_test_photo.py) (`--augment`, `imgsz=800`, `conf=0.30`, `iou=0.45`):
 
-![Primary YOLO11m 4-Source + TTA Prediction Comparison](docs/test_photo_comparison.jpg)
+1. **Multi-Lane Highway ([`test_photo.jpg`](test_photo.jpg)):** **60 vehicles detected** (`41` `car` avg `0.667`, `15` `truck` avg `0.602`, `4` `bus` avg `0.707`)
+
+![Primary YOLO11m 4-Source + TTA — Highway Test Comparison](docs/test_photo_comparison.jpg)
+
+2. **Dense Urban Intersection ([`image.png`](image.png)):** **81 vehicles detected** (`64` `car` avg `0.632`, `14` `motorcycle` avg `0.445`, `1` `bus` avg `0.751`, `2` `truck` avg `0.346`)
+
+![Primary YOLO11m 4-Source + TTA — Urban Intersection Test Comparison](docs/test_photo_2_comparison.jpg)
 
 ### 1-Week Model Evolution (`v1 UA-DETRAC` → `Phase 1` → `Primary 4-Source YOLO11m`)
 
@@ -137,9 +143,12 @@ fed-traffic-vision/
 ├── docs/
 │   ├── augmentation_preview.jpg                 # Visual 3x4 grid of traffic augmentation recipes
 │   ├── augmentation_report.json                 # Per-class and ratio augmentation report
-│   ├── test_photo_prediction.jpg                # Primary YOLO11m + TTA annotated prediction
-│   ├── test_photo_comparison.jpg                # Side-by-side Original vs Primary YOLO11m figure
-│   ├── test_photo_detections.json               # Structured bounding-box & confidence report
+│   ├── test_photo_prediction.jpg                # Primary YOLO11m + TTA annotated prediction (test_photo.jpg)
+│   ├── test_photo_comparison.jpg                # Side-by-side Original vs Primary YOLO11m (test_photo.jpg)
+│   ├── test_photo_detections.json               # Structured bounding-box & confidence report (test_photo.jpg)
+│   ├── test_photo_2_prediction.jpg              # Primary YOLO11m + TTA annotated prediction (image.png)
+│   ├── test_photo_2_comparison.jpg              # Side-by-side Original vs Primary YOLO11m (image.png)
+│   ├── test_photo_2_detections.json             # Structured bounding-box & confidence report (image.png)
 │   ├── phase1_results/                          # Phase 1 (YOLO11s 3-source) baseline archive
 │   └── phase1_5_results/                        # Primary (YOLO11m 4-source) plots, metrics & visuals
 ├── notebooks/
@@ -149,6 +158,7 @@ fed-traffic-vision/
 ├── test_samples/
 │   └── user_test_photo.jpg                      # Independent real-world traffic test image
 ├── test_photo.jpg                               # User-supplied highway test image
+├── image.png                                    # User-supplied dense urban intersection test image
 ├── detrac_xml_annotations.zip                   # Official UA-DETRAC XML annotation archive
 ├── requirements.txt
 └── README.md

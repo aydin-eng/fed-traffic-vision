@@ -1,0 +1,920 @@
+{
+  "image": "image.png",
+  "image_size_hw": [
+    2001,
+    3000
+  ],
+  "weights": "runs/yolo11m_4source_800/weights/best.pt",
+  "inference_params": {
+    "imgsz": 800,
+    "conf": 0.3,
+    "iou": 0.45,
+    "augment": true
+  },
+  "total_detections": 81,
+  "counts_by_class": {
+    "car": 64,
+    "motorcycle": 14,
+    "bus": 1,
+    "truck": 2
+  },
+  "mean_confidence_by_class": {
+    "car": 0.632,
+    "motorcycle": 0.4449,
+    "bus": 0.7508,
+    "truck": 0.3456
+  },
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.9178,
+      "bbox_xyxy": [
+        1812.91,
+        1642.65,
+        2152.67,
+        1928.77
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.899,
+      "bbox_xyxy": [
+        1011.94,
+        1807.0,
+        1457.2,
+        1998.69
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.8908,
+      "bbox_xyxy": [
+        2082.69,
+        1806.46,
+        2412.23,
+        2001.0
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.886,
+      "bbox_xyxy": [
+        2313.35,
+        1579.92,
+        2559.71,
+        1809.47
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.8849,
+      "bbox_xyxy": [
+        2597.12,
+        1408.0,
+        2801.92,
+        1584.76
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.8784,
+      "bbox_xyxy": [
+        311.66,
+        1518.79,
+        738.51,
+        1737.69
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.8695,
+      "bbox_xyxy": [
+        1448.51,
+        1610.45,
+        1823.06,
+        1860.6
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.8657,
+      "bbox_xyxy": [
+        1799.65,
+        1499.27,
+        2036.79,
+        1689.77
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.8645,
+      "bbox_xyxy": [
+        745.34,
+        1461.32,
+        1080.01,
+        1627.61
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.8618,
+      "bbox_xyxy": [
+        2184.18,
+        1396.66,
+        2438.48,
+        1627.87
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.8405,
+      "bbox_xyxy": [
+        2561.86,
+        1215.07,
+        2698.46,
+        1323.9
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.8299,
+      "bbox_xyxy": [
+        2118.14,
+        1328.2,
+        2289.08,
+        1471.14
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.8285,
+      "bbox_xyxy": [
+        111.25,
+        1495.04,
+        428.54,
+        1689.96
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.8227,
+      "bbox_xyxy": [
+        2655.37,
+        1288.45,
+        2819.5,
+        1425.46
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.8064,
+      "bbox_xyxy": [
+        845.07,
+        1353.29,
+        1103.15,
+        1480.67
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.8018,
+      "bbox_xyxy": [
+        3.37,
+        1589.56,
+        175.23,
+        1742.92
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.7851,
+      "bbox_xyxy": [
+        2652.9,
+        1151.51,
+        2770.11,
+        1241.24
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.7809,
+      "bbox_xyxy": [
+        2554.91,
+        1105.44,
+        2675.77,
+        1202.32
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.7808,
+      "bbox_xyxy": [
+        1622.99,
+        1351.52,
+        1876.45,
+        1524.7
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.7805,
+      "bbox_xyxy": [
+        2662.22,
+        1054.89,
+        2751.74,
+        1132.19
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.773,
+      "bbox_xyxy": [
+        285.43,
+        1394.59,
+        570.68,
+        1523.75
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.752,
+      "bbox_xyxy": [
+        2434.8,
+        1165.71,
+        2560.46,
+        1275.26
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.7515,
+      "bbox_xyxy": [
+        1392.03,
+        1442.5,
+        1687.52,
+        1628.97
+      ]
+    },
+    {
+      "class_id": 2,
+      "class_name": "bus",
+      "confidence": 0.7508,
+      "bbox_xyxy": [
+        159.01,
+        1271.04,
+        609.81,
+        1462.83
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.7497,
+      "bbox_xyxy": [
+        1.28,
+        1456.73,
+        299.28,
+        1613.19
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.7291,
+      "bbox_xyxy": [
+        1796.33,
+        1124.74,
+        1901.26,
+        1193.99
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.7161,
+      "bbox_xyxy": [
+        2652.36,
+        1638.52,
+        3000.0,
+        1918.85
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "motorcycle",
+      "confidence": 0.7144,
+      "bbox_xyxy": [
+        342.83,
+        1681.3,
+        489.73,
+        1848.13
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.7052,
+      "bbox_xyxy": [
+        1094.39,
+        1208.07,
+        1323.99,
+        1334.12
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.6924,
+      "bbox_xyxy": [
+        612.29,
+        1427.65,
+        867.17,
+        1580.36
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.6901,
+      "bbox_xyxy": [
+        901.74,
+        1294.74,
+        1095.54,
+        1382.7
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.6818,
+      "bbox_xyxy": [
+        0.0,
+        1701.19,
+        123.37,
+        1898.74
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.674,
+      "bbox_xyxy": [
+        1364.22,
+        1287.78,
+        1588.02,
+        1405.31
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.6735,
+      "bbox_xyxy": [
+        2050.66,
+        1152.79,
+        2186.77,
+        1238.97
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.6575,
+      "bbox_xyxy": [
+        2771.55,
+        1072.54,
+        2854.57,
+        1143.72
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.653,
+      "bbox_xyxy": [
+        1833.47,
+        1314.85,
+        2031.53,
+        1436.41
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.6494,
+      "bbox_xyxy": [
+        1934.51,
+        1066.3,
+        2047.64,
+        1135.51
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.6423,
+      "bbox_xyxy": [
+        2331.43,
+        1113.32,
+        2441.24,
+        1174.52
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.6286,
+      "bbox_xyxy": [
+        647.98,
+        1345.07,
+        916.33,
+        1459.72
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.6252,
+      "bbox_xyxy": [
+        2243.52,
+        1139.27,
+        2382.87,
+        1209.05
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.6162,
+      "bbox_xyxy": [
+        1586.39,
+        1306.74,
+        1755.12,
+        1419.11
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.6105,
+      "bbox_xyxy": [
+        1028.21,
+        1309.05,
+        1226.87,
+        1422.63
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.5686,
+      "bbox_xyxy": [
+        2035.97,
+        1096.79,
+        2134.09,
+        1179.03
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.5677,
+      "bbox_xyxy": [
+        2395.66,
+        1072.64,
+        2516.95,
+        1138.92
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.5407,
+      "bbox_xyxy": [
+        1585.88,
+        1142.5,
+        1754.67,
+        1254.2
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "motorcycle",
+      "confidence": 0.5352,
+      "bbox_xyxy": [
+        2202.3,
+        1661.36,
+        2280.9,
+        1802.27
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "motorcycle",
+      "confidence": 0.5244,
+      "bbox_xyxy": [
+        1291.68,
+        1159.91,
+        1360.92,
+        1215.58
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.5239,
+      "bbox_xyxy": [
+        2098.33,
+        1204.52,
+        2243.84,
+        1279.36
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.5047,
+      "bbox_xyxy": [
+        2204.1,
+        1087.73,
+        2308.06,
+        1160.97
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.5002,
+      "bbox_xyxy": [
+        2387.11,
+        1014.46,
+        2471.18,
+        1080.21
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.4909,
+      "bbox_xyxy": [
+        1232.9,
+        1250.0,
+        1477.55,
+        1364.06
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.4902,
+      "bbox_xyxy": [
+        2362.94,
+        972.31,
+        2425.96,
+        1024.94
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "motorcycle",
+      "confidence": 0.4885,
+      "bbox_xyxy": [
+        626.73,
+        1776.92,
+        792.94,
+        2001.0
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "motorcycle",
+      "confidence": 0.4786,
+      "bbox_xyxy": [
+        409.4,
+        1843.87,
+        655.36,
+        2001.0
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "motorcycle",
+      "confidence": 0.4764,
+      "bbox_xyxy": [
+        2494.12,
+        1804.43,
+        2613.79,
+        2000.41
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.4636,
+      "bbox_xyxy": [
+        2116.81,
+        1053.32,
+        2220.9,
+        1129.75
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "motorcycle",
+      "confidence": 0.4556,
+      "bbox_xyxy": [
+        2726.73,
+        1227.98,
+        2788.62,
+        1291.4
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.4479,
+      "bbox_xyxy": [
+        2279.74,
+        1051.78,
+        2358.58,
+        1111.71
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.4238,
+      "bbox_xyxy": [
+        1742.9,
+        1251.45,
+        1865.25,
+        1354.2
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "motorcycle",
+      "confidence": 0.412,
+      "bbox_xyxy": [
+        1317.08,
+        1634.77,
+        1470.45,
+        1795.42
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.3968,
+      "bbox_xyxy": [
+        1345.78,
+        1373.59,
+        1606.29,
+        1497.94
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.3882,
+      "bbox_xyxy": [
+        2265.69,
+        1004.86,
+        2365.83,
+        1065.49
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "motorcycle",
+      "confidence": 0.3822,
+      "bbox_xyxy": [
+        2821.24,
+        1355.75,
+        2876.15,
+        1449.27
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "motorcycle",
+      "confidence": 0.3741,
+      "bbox_xyxy": [
+        1384.4,
+        1152.31,
+        1442.98,
+        1206.87
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "truck",
+      "confidence": 0.3698,
+      "bbox_xyxy": [
+        1111.56,
+        1425.81,
+        1502.19,
+        1705.2
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "motorcycle",
+      "confidence": 0.3682,
+      "bbox_xyxy": [
+        1151.44,
+        1690.69,
+        1342.57,
+        1833.43
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.3626,
+      "bbox_xyxy": [
+        2438.28,
+        957.82,
+        2497.74,
+        1004.76
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.3534,
+      "bbox_xyxy": [
+        2481.31,
+        1051.21,
+        2570.6,
+        1102.54
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.3528,
+      "bbox_xyxy": [
+        2747.16,
+        995.36,
+        2812.65,
+        1057.35
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "motorcycle",
+      "confidence": 0.3436,
+      "bbox_xyxy": [
+        2615.24,
+        1302.1,
+        2668.3,
+        1373.43
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "motorcycle",
+      "confidence": 0.3379,
+      "bbox_xyxy": [
+        2729.82,
+        1835.41,
+        2939.76,
+        2001.0
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.3375,
+      "bbox_xyxy": [
+        1414.49,
+        1169.19,
+        1556.04,
+        1230.19
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "motorcycle",
+      "confidence": 0.3371,
+      "bbox_xyxy": [
+        2567.93,
+        1390.16,
+        2628.22,
+        1503.45
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.3341,
+      "bbox_xyxy": [
+        1870.05,
+        1096.23,
+        1976.39,
+        1146.32
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "truck",
+      "confidence": 0.3213,
+      "bbox_xyxy": [
+        2272.29,
+        1231.1,
+        2551.73,
+        1473.54
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.3141,
+      "bbox_xyxy": [
+        2559.67,
+        906.63,
+        2615.32,
+        951.66
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.3136,
+      "bbox_xyxy": [
+        1133.25,
+        1339.68,
+        1370.64,
+        1458.67
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.3092,
+      "bbox_xyxy": [
+        1937.75,
+        1142.32,
+        2034.43,
+        1203.33
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.3076,
+      "bbox_xyxy": [
+        2603.54,
+        946.24,
+        2701.41,
+        993.21
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.3053,
+      "bbox_xyxy": [
+        1521.31,
+        1241.62,
+        1646.85,
+        1337.15
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.3029,
+      "bbox_xyxy": [
+        2183.29,
+        1167.91,
+        2268.39,
+        1220.05
+      ]
+    }
+  ]
+}
