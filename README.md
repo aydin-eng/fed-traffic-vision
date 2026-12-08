@@ -4,6 +4,7 @@
 **Fed-Traffic-Vision** is a modular deep learning framework that unifies **four complementary public traffic datasets** (`UA-DETRAC`, `MIO-TCD`, `COCO 2017`, `VisDrone2019-DET`) to address class imbalance and domain shift in real-world traffic surveillance cameras, establishing the centralized baseline for **Flower (`flwr`)**–based **Cross-Domain Federated Learning**.
 
 [![Open In Colab (Primary: 4-Source YOLO11m @ 800px — 90.65% mAP@50)](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aydin-eng/fed-traffic-vision/blob/main/notebooks/02_centralized_4source_yolo11m_960.ipynb)
+[![Open In Colab (Next: YOLO11m-P2 Stride-4 Small-Object)](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aydin-eng/fed-traffic-vision/blob/main/notebooks/04_yolo11m_p2_small_object.ipynb)
 [![Open In Colab (Phase 1 Baseline: 3-Source YOLO11s)](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aydin-eng/fed-traffic-vision/blob/main/notebooks/01_centralized_3source_yolo11s.ipynb)
 [![Open In Colab (Stage-2 Ablation: 960px 15-Epoch Fine-Tune)](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aydin-eng/fed-traffic-vision/blob/main/notebooks/03_stage2_finetune_yolo11m_960.ipynb)
 [![YOLO11](https://img.shields.io/badge/Model-YOLO11m%20%7C%20YOLO11s-orange.svg)](https://docs.ultralytics.com/)
@@ -59,6 +60,19 @@ Evaluated directly on two independent, high-density real-world traffic scenes us
 | Training & Validation Curves (35 Epochs) | Normalized Confusion Matrix |
 |---|---|
 | ![Primary Training Curves](docs/phase1_5_results/results.png) | ![Primary Confusion Matrix](docs/phase1_5_results/confusion_matrix_normalized.png) |
+
+---
+
+## 🔍 Cross-Domain, Weather & Error Analysis (1,535 Validation Images)
+
+Running [`src/analyze_errors_and_domains.py`](src/analyze_errors_and_domains.py) across all 1,535 validation images (`predict(conf=0.001, iou=0.60)`) revealed **exact bottlenecks** driving our next architectural upgrade ([`notebooks/04_yolo11m_p2_small_object.ipynb`](notebooks/04_yolo11m_p2_small_object.ipynb)):
+
+* **Traffic Surveillance Domains Are Already 92.8%–95.5%:** `ua_detrac` achieves **`95.49%` mAP@50** (`sunny: 99.26%`, `rainy: 98.44%`, `cloudy: 92.05%`, **`night: 90.50%`**) and `mio_tcd` achieves **`92.83%` mAP@50** (`motorcycle: 95.21%`, `truck: 92.88%`).
+* **Main Bottleneck — Non-Traffic `coco2017` Outliers (`59.14%`):** All 6 highest-error frames are `coco2017` non-traffic close-ups (museum exhibits, sidewalk parked motorcycle piles) and `minivan ↔ truck` label conflicts (`27 truck→car`, `40 car→truck`).
+* **Small-Object & Night Gaps:** Small (`<32² px`) `truck` recall is **`43.9%`** and `motorcycle` is **`73.6%`**; `night` `truck` recall is **`72.7%`**.
+* **Data-Driven Upgrade (`YOLO11m-P2` + COCO Cleaner):** [`configs/yolo11m-p2.yaml`](configs/yolo11m-p2.yaml) adds a `stride=4` `P2` detection head (`200×200` map), while [`src/data/clean_coco_traffic.py`](src/data/clean_coco_traffic.py) removes 341 non-traffic COCO close-ups/piles from `train` while keeping the `1,535`-image `val` split untouched.
+
+![Cross-Domain, Weather & Object-Size Diagnostic Chart](docs/error_analysis/domain_weather_chart.jpg)
 
 ---
 
@@ -127,19 +141,22 @@ To support minority-class balancing when needed without touching validation or t
 ```text
 fed-traffic-vision/
 ├── configs/
-│   └── dataset_schema.yaml                      # Canonical 4-class schema & 4-source mappings
+│   ├── dataset_schema.yaml                      # Canonical 4-class schema & 4-source mappings
+│   └── yolo11m-p2.yaml                          # YOLO11m-P2 (stride-4 small-object) architecture
 ├── src/
 │   ├── data/
 │   │   ├── common.py                            # Unicode I/O, masking, YOLO & metadata helpers
 │   │   ├── prepare_detrac.py                    # UA-DETRAC adaptive & masked extractor
 │   │   ├── prepare_miotcd.py                    # MIO-TCD Localization extractor
 │   │   ├── prepare_coco_subset.py               # COCO 2017 targeted minority fetcher
+│   │   ├── clean_coco_traffic.py                # Non-traffic COCO showroom/pile outlier cleaner
 │   │   ├── prepare_visdrone.py                  # Quality-filtered VisDrone2019 4th-source extractor
 │   │   ├── augment_minority.py                  # Train-only 12-recipe traffic augmentation engine
 │   │   └── build_unified_dataset.py             # 4-source unified dataset orchestrator
 │   ├── federated/                               # Semester 2: Flower FL client/server modules
 │   ├── infer_test_photo.py                      # Primary YOLO11m 4-source inference & comparison script
-│   └── evaluate_phase1_5.py                     # SAHI & 1-week evolution evaluator
+│   ├── evaluate_phase1_5.py                     # SAHI & 1-week evolution evaluator
+│   └── analyze_errors_and_domains.py            # Domain, weather, size & error-case analyzer
 ├── docs/
 │   ├── augmentation_preview.jpg                 # Visual 3x4 grid of traffic augmentation recipes
 │   ├── augmentation_report.json                 # Per-class and ratio augmentation report
@@ -149,10 +166,12 @@ fed-traffic-vision/
 │   ├── test_photo_2_prediction.jpg              # Primary YOLO11m + TTA annotated prediction (image.png)
 │   ├── test_photo_2_comparison.jpg              # Side-by-side Original vs Primary YOLO11m (image.png)
 │   ├── test_photo_2_detections.json             # Structured bounding-box & confidence report (image.png)
+│   ├── error_analysis/                          # Domain/weather charts, thresholds & top error cases
 │   ├── phase1_results/                          # Phase 1 (YOLO11s 3-source) baseline archive
 │   └── phase1_5_results/                        # Primary (YOLO11m 4-source) plots, metrics & visuals
 ├── notebooks/
 │   ├── 02_centralized_4source_yolo11m_960.ipynb # ★ PRIMARY: 4-source YOLO11m @ 800px (90.65% mAP@50)
+│   ├── 04_yolo11m_p2_small_object.ipynb         # Next: YOLO11m-P2 (stride-4) + clean 4-source T4 pipeline
 │   ├── 01_centralized_3source_yolo11s.ipynb     # Phase 1 Baseline: 3-source YOLO11s (87.79% mAP@50)
 │   └── 03_stage2_finetune_yolo11m_960.ipynb     # Stage-2 Ablation: 15-epoch 960px fine-tune (89.50%)
 ├── test_samples/

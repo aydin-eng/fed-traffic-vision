@@ -1,0 +1,54 @@
+{
+  "per_class": {
+    "car": {
+      "conf": 0.44,
+      "f1": 0.9202,
+      "precision": 0.9306,
+      "recall": 0.91
+    },
+    "motorcycle": {
+      "conf": 0.36,
+      "f1": 0.7688,
+      "precision": 0.851,
+      "recall": 0.7011
+    },
+    "bus": {
+      "conf": 0.52,
+      "f1": 0.9039,
+      "precision": 0.9039,
+      "recall": 0.9039
+    },
+    "truck": {
+      "conf": 0.42,
+      "f1": 0.8008,
+      "precision": 0.8416,
+      "recall": 0.7638
+    }
+  },
+  "uniform_0_30": {
+    "car": {
+      "conf": 0.3,
+      "f1": 0.9142,
+      "precision": 0.9034,
+      "recall": 0.9252
+    },
+    "motorcycle": {
+      "conf": 0.3,
+      "f1": 0.7629,
+      "precision": 0.8244,
+      "recall": 0.71
+    },
+    "bus": {
+      "conf": 0.3,
+      "f1": 0.8955,
+      "precision": 0.8649,
+      "recall": 0.9283
+    },
+    "truck": {
+      "conf": 0.3,
+      "f1": 0.794,
+      "precision": 0.7962,
+      "recall": 0.7918
+    }
+  }
+}
