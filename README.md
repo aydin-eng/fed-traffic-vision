@@ -4,7 +4,8 @@
 **Fed-Traffic-Vision** is a modular deep learning framework that unifies **four complementary public traffic datasets** (`UA-DETRAC`, `MIO-TCD`, `COCO 2017`, `VisDrone2019-DET`) to address class imbalance and domain shift in real-world traffic surveillance cameras, establishing the centralized baseline for **Flower (`flwr`)**–based **Cross-Domain Federated Learning**.
 
 [![Open In Colab (Primary: 4-Source YOLO11m @ 800px — 90.65% mAP@50)](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aydin-eng/fed-traffic-vision/blob/main/notebooks/02_centralized_4source_yolo11m_960.ipynb)
-[![Open In Colab (Next: YOLO11m-P2 Stride-4 Small-Object)](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aydin-eng/fed-traffic-vision/blob/main/notebooks/04_yolo11m_p2_small_object.ipynb)
+[![Open In Colab (Scaled Upgrade: YOLO11l + WBF Ensemble)](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aydin-eng/fed-traffic-vision/blob/main/notebooks/05_yolo11l_scaled_4source.ipynb)
+[![Open In Colab (YOLO11m-P2 Stride-4 Small-Object)](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aydin-eng/fed-traffic-vision/blob/main/notebooks/04_yolo11m_p2_small_object.ipynb)
 [![Open In Colab (Phase 1 Baseline: 3-Source YOLO11s)](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aydin-eng/fed-traffic-vision/blob/main/notebooks/01_centralized_3source_yolo11s.ipynb)
 [![Open In Colab (Stage-2 Ablation: 960px 15-Epoch Fine-Tune)](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aydin-eng/fed-traffic-vision/blob/main/notebooks/03_stage2_finetune_yolo11m_960.ipynb)
 [![YOLO11](https://img.shields.io/badge/Model-YOLO11m%20%7C%20YOLO11s-orange.svg)](https://docs.ultralytics.com/)
@@ -156,6 +157,7 @@ fed-traffic-vision/
 │   ├── federated/                               # Semester 2: Flower FL client/server modules
 │   ├── infer_test_photo.py                      # Primary YOLO11m 4-source inference & comparison script
 │   ├── evaluate_phase1_5.py                     # SAHI & 1-week evolution evaluator
+│   ├── evaluate_wbf_ensemble.py                 # Multi-model Weighted Boxes Fusion (WBF) evaluator
 │   └── analyze_errors_and_domains.py            # Domain, weather, size & error-case analyzer
 ├── docs/
 │   ├── augmentation_preview.jpg                 # Visual 3x4 grid of traffic augmentation recipes
@@ -171,7 +173,8 @@ fed-traffic-vision/
 │   └── phase1_5_results/                        # Primary (YOLO11m 4-source) plots, metrics & visuals
 ├── notebooks/
 │   ├── 02_centralized_4source_yolo11m_960.ipynb # ★ PRIMARY: 4-source YOLO11m @ 800px (90.65% mAP@50)
-│   ├── 04_yolo11m_p2_small_object.ipynb         # Next: YOLO11m-P2 (stride-4) + clean 4-source T4 pipeline
+│   ├── 05_yolo11l_scaled_4source.ipynb          # Final Upgrade: YOLO11l @ 800px + scaled data + WBF ensemble
+│   ├── 04_yolo11m_p2_small_object.ipynb         # YOLO11m-P2 (stride-4) + clean 4-source T4 pipeline
 │   ├── 01_centralized_3source_yolo11s.ipynb     # Phase 1 Baseline: 3-source YOLO11s (87.79% mAP@50)
 │   └── 03_stage2_finetune_yolo11m_960.ipynb     # Stage-2 Ablation: 15-epoch 960px fine-tune (89.50%)
 ├── test_samples/

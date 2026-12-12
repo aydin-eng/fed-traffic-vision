@@ -126,6 +126,7 @@ def process_coco_split(
     max_images: int,
     seed: int = 42,
     local_img_root: Optional[str] = None,
+    skip_existing: bool = False,
 ) -> Tuple[int, Counter, List[Dict[str, object]]]:
     """Download (or read locally in tests) selected COCO images and write YOLO labels."""
     selected = select_coco_minority_images(json_path, max_images=max_images, seed=seed)
@@ -133,6 +134,19 @@ def process_coco_split(
     out_lbl_dir = os.path.join(out_dir, "labels", split_name)
     os.makedirs(out_img_dir, exist_ok=True)
     os.makedirs(out_lbl_dir, exist_ok=True)
+
+    if skip_existing:
+        filtered = []
+        skipped = 0
+        for im_info, boxes in selected:
+            stem = os.path.splitext(im_info["file_name"])[0]
+            if os.path.exists(os.path.join(out_img_dir, f"coco_{stem}.jpg")):
+                skipped += 1
+            else:
+                filtered.append((im_info, boxes))
+        selected = filtered
+        if skipped:
+            print(f"[{split_name.upper():<5}] skipped {skipped:,} existing COCO images; fetching {len(selected):,} new...")
 
     raw_bytes_map: Dict[str, bytes] = {}
     if local_img_root:
@@ -212,7 +226,12 @@ def run_coco(args: argparse.Namespace) -> None:
         if max_n <= 0:
             continue
         added, counts, rows = process_coco_split(
-            split_name, json_paths[split_name], args.out_dir, max_images=max_n, seed=args.seed
+            split_name,
+            json_paths[split_name],
+            args.out_dir,
+            max_images=max_n,
+            seed=args.seed,
+            skip_existing=args.skip_existing,
         )
         all_rows.extend(rows)
         stats = ", ".join(f"{CLASS_NAMES[k]}={counts.get(k, 0):,}" for k in sorted(CLASS_NAMES))
@@ -258,6 +277,13 @@ def run_self_test() -> None:
         assert added == 1, f"Car-only image should be skipped; expected 1, got {added}"
         assert counts == Counter({1: 1, 3: 1}), f"Unexpected counts: {counts}"
         assert len(rows) == 1
+
+        added_dup, counts_dup, rows_dup = process_coco_split(
+            "train", jpath, out_dir, max_images=10, local_img_root=img_dir, skip_existing=True
+        )
+        assert added_dup == 0 and len(rows_dup) == 0 and sum(counts_dup.values()) == 0, (
+            f"skip_existing=True should add 0 duplicates, got added={added_dup}"
+        )
         print("PASS: prepare_coco_subset.py self-test succeeded.")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -271,6 +297,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     p.add_argument("--max-val", type=int, default=300)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--append-metadata", action="store_true", default=False)
+    p.add_argument("--skip-existing", action="store_true", default=False)
     p.add_argument("--self-test", action="store_true")
     return p.parse_args(argv)
 

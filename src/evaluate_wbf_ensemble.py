@@ -1,0 +1,529 @@
+"""Multi-model Weighted Boxes Fusion (WBF) ensemble evaluator and visual inference tool.
+
+Fuses bounding-box predictions from two or more YOLO checkpoints (e.g., YOLO11l + YOLO11m
++ YOLO11m-P2) without requiring extra training or third-party ensemble packages.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import sys
+import time
+from collections import Counter
+from pathlib import Path
+from typing import Sequence
+
+import numpy as np
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from src.analyze_errors_and_domains import (
+    CLASS_NAMES,
+    CLASS_ORDER,
+    SOURCE_ORDER,
+    WEATHER_ORDER,
+    compute_iou_matrix,
+    compute_subset_metrics,
+    load_image_unicode,
+    match_predictions_10iou,
+    read_gt_boxes_xyxy,
+)
+from src.infer_test_photo import (
+    build_comparison_figure,
+    draw_detections,
+    save_image_unicode,
+)
+
+
+def weighted_boxes_fusion_single_image(
+    boxes_list: Sequence[np.ndarray],
+    scores_list: Sequence[np.ndarray],
+    labels_list: Sequence[np.ndarray],
+    weights: Sequence[float] | None = None,
+    iou_thr: float = 0.55,
+    skip_box_thr: float = 0.001,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Fuse multi-model xyxy predictions for a single image using Weighted Boxes Fusion.
+
+    Args:
+        boxes_list: Per-model arrays of shape (N_m, 4) in pixel xyxy coordinates.
+        scores_list: Per-model arrays of shape (N_m,) confidence scores.
+        labels_list: Per-model arrays of shape (N_m,) integer class IDs.
+        weights: Relative importance weights per model (defaults to 1.0 each).
+        iou_thr: Minimum IoU threshold to merge a candidate box into a cluster.
+        skip_box_thr: Minimum raw confidence threshold before weighting.
+
+    Returns:
+        Tuple of (fused_boxes (K, 4) float32, fused_scores (K,) float32, fused_labels (K,) int32),
+        sorted descending by fused score.
+    """
+    num_models = len(boxes_list)
+    if num_models == 0:
+        return (
+            np.zeros((0, 4), dtype=np.float32),
+            np.zeros((0,), dtype=np.float32),
+            np.zeros((0,), dtype=np.int32),
+        )
+
+    if weights is None:
+        model_weights = [1.0] * num_models
+    else:
+        if len(weights) != num_models:
+            raise ValueError(f"Expected {num_models} model weights, got {len(weights)}.")
+        model_weights = [float(w) for w in weights]
+
+    weight_sum = float(sum(model_weights))
+    if weight_sum <= 0.0:
+        raise ValueError("Sum of model weights must be positive.")
+
+    per_class_candidates: dict[int, list[tuple[np.ndarray, float]]] = {}
+    for m_idx in range(num_models):
+        boxes = np.asarray(boxes_list[m_idx], dtype=np.float64)
+        scores = np.asarray(scores_list[m_idx], dtype=np.float64)
+        labels = np.asarray(labels_list[m_idx], dtype=np.int32)
+        if len(boxes) == 0:
+            continue
+
+        w_m = model_weights[m_idx]
+        keep = scores >= skip_box_thr
+        if not np.any(keep):
+            continue
+
+        for box, score, cls_id in zip(boxes[keep], scores[keep], labels[keep]):
+            if box[2] <= box[0] or box[3] <= box[1]:
+                continue
+            per_class_candidates.setdefault(int(cls_id), []).append((box, float(score) * w_m))
+
+    if not per_class_candidates:
+        return (
+            np.zeros((0, 4), dtype=np.float32),
+            np.zeros((0,), dtype=np.float32),
+            np.zeros((0,), dtype=np.int32),
+        )
+
+    out_boxes: list[np.ndarray] = []
+    out_scores: list[float] = []
+    out_labels: list[int] = []
+
+    for cls_id, cands in per_class_candidates.items():
+        cands.sort(key=lambda item: item[1], reverse=True)
+        cluster_avg_boxes: list[np.ndarray] = []
+        cluster_sum_boxes: list[np.ndarray] = []
+        cluster_sum_ws: list[float] = []
+
+        for box, ws in cands:
+            if not cluster_avg_boxes:
+                cluster_avg_boxes.append(box.copy())
+                cluster_sum_boxes.append(box * ws)
+                cluster_sum_ws.append(ws)
+                continue
+
+            avg_arr = np.vstack(cluster_avg_boxes).astype(np.float32)
+            ious = compute_iou_matrix(box[None, :].astype(np.float32), avg_arr)[0]
+            best_idx = int(np.argmax(ious))
+            if float(ious[best_idx]) >= iou_thr:
+                new_sum_ws = cluster_sum_ws[best_idx] + ws
+                new_sum_box = cluster_sum_boxes[best_idx] + box * ws
+                cluster_sum_ws[best_idx] = new_sum_ws
+                cluster_sum_boxes[best_idx] = new_sum_box
+                cluster_avg_boxes[best_idx] = new_sum_box / new_sum_ws
+            else:
+                cluster_avg_boxes.append(box.copy())
+                cluster_sum_boxes.append(box * ws)
+                cluster_sum_ws.append(ws)
+
+        for avg_box, total_ws in zip(cluster_avg_boxes, cluster_sum_ws):
+            fused_score = float(np.clip(total_ws / weight_sum, 0.0, 1.0))
+            out_boxes.append(avg_box)
+            out_scores.append(fused_score)
+            out_labels.append(cls_id)
+
+    fused_boxes = np.vstack(out_boxes).astype(np.float32)
+    fused_scores = np.array(out_scores, dtype=np.float32)
+    fused_labels = np.array(out_labels, dtype=np.int32)
+
+    order = np.argsort(-fused_scores, kind="stable")
+    return fused_boxes[order], fused_scores[order], fused_labels[order]
+
+
+def parse_class_conf_arg(raw: str | None, default_conf: float) -> dict[str, float]:
+    """Parse comma-separated class=threshold overrides into a per-class map."""
+    thresholds = {cname: default_conf for cname in CLASS_ORDER}
+    if not raw:
+        return thresholds
+    for part in raw.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        if "=" not in part:
+            raise ValueError(f"Invalid --class-conf item '{part}'; expected class=float.")
+        cname, val_str = part.split("=", 1)
+        cname = cname.strip()
+        if cname not in thresholds:
+            raise ValueError(f"Unknown class '{cname}' in --class-conf; expected one of {CLASS_ORDER}.")
+        thresholds[cname] = float(val_str.strip())
+    return thresholds
+
+
+def _resolve_device(device_arg: str) -> int | str:
+    import torch
+
+    if device_arg:
+        return int(device_arg) if device_arg.isdigit() else device_arg
+    return 0 if torch.cuda.is_available() else "cpu"
+
+
+def run_benchmark(args: argparse.Namespace) -> None:
+    """Evaluate WBF ensemble across the validation benchmark split."""
+    import torch
+    from ultralytics import YOLO
+
+    dataset_dir: Path = args.dataset_dir
+    meta_path = dataset_dir / "dataset_metadata.csv"
+    if meta_path.exists():
+        with open(meta_path, "r", encoding="utf-8") as f:
+            val_meta = [r for r in csv.DictReader(f) if r["split"] == "val"]
+    else:
+        val_imgs = sorted((dataset_dir / "images" / "val").glob("*"))
+        val_meta = [{"filename": p.name, "source": "unknown", "weather": "unknown"} for p in val_imgs]
+
+    if not val_meta:
+        raise RuntimeError(f"No validation images found under {dataset_dir}")
+
+    img_paths = [str(dataset_dir / "images" / "val" / r["filename"]) for r in val_meta]
+    lbl_paths = [dataset_dir / "labels" / "val" / (Path(r["filename"]).stem + ".txt") for r in val_meta]
+
+    model_weights = args.model_weights if args.model_weights else [1.0] * len(args.weights)
+    if len(model_weights) != len(args.weights):
+        raise ValueError("--model-weights length must match --weights length.")
+
+    device = _resolve_device(args.device)
+    use_half = torch.cuda.is_available() and device != "cpu" and not args.augment
+    n_imgs = len(img_paths)
+
+    per_model_boxes: list[list[np.ndarray]] = [[] for _ in args.weights]
+    per_model_scores: list[list[np.ndarray]] = [[] for _ in args.weights]
+    per_model_labels: list[list[np.ndarray]] = [[] for _ in args.weights]
+    orig_shapes: list[tuple[int, int]] = []
+
+    t0 = time.time()
+    for m_idx, w_path in enumerate(args.weights):
+        print(f"[{m_idx + 1}/{len(args.weights)}] Running inference: {w_path} (imgsz={args.imgsz}, TTA={args.augment})")
+        model = YOLO(str(w_path))
+        for start in range(0, n_imgs, args.batch):
+            batch_imgs = img_paths[start : start + args.batch]
+            preds = model.predict(
+                source=batch_imgs,
+                imgsz=args.imgsz,
+                conf=0.001,
+                iou=0.65,
+                max_det=300,
+                augment=args.augment,
+                half=use_half,
+                device=device,
+                verbose=False,
+            )
+            for res in preds:
+                if m_idx == 0:
+                    orig_shapes.append((int(res.orig_shape[0]), int(res.orig_shape[1])))
+                if res.boxes is not None and len(res.boxes) > 0:
+                    per_model_boxes[m_idx].append(res.boxes.xyxy.cpu().numpy().astype(np.float32))
+                    per_model_scores[m_idx].append(res.boxes.conf.cpu().numpy().astype(np.float32))
+                    per_model_labels[m_idx].append(res.boxes.cls.cpu().numpy().astype(np.int32))
+                else:
+                    per_model_boxes[m_idx].append(np.zeros((0, 4), dtype=np.float32))
+                    per_model_scores[m_idx].append(np.zeros((0,), dtype=np.float32))
+                    per_model_labels[m_idx].append(np.zeros((0,), dtype=np.int32))
+
+    records: list[dict] = []
+    for idx, (meta, lbl_p, img_p) in enumerate(zip(val_meta, lbl_paths, img_paths)):
+        img_h, img_w = orig_shapes[idx]
+        gt_cls, gt_boxes = read_gt_boxes_xyxy(lbl_p, img_w, img_h)
+
+        fused_boxes, fused_scores, fused_cls = weighted_boxes_fusion_single_image(
+            boxes_list=[per_model_boxes[m][idx] for m in range(len(args.weights))],
+            scores_list=[per_model_scores[m][idx] for m in range(len(args.weights))],
+            labels_list=[per_model_labels[m][idx] for m in range(len(args.weights))],
+            weights=model_weights,
+            iou_thr=args.iou_thr,
+            skip_box_thr=0.001,
+        )
+        tp10 = match_predictions_10iou(fused_boxes, fused_cls, gt_boxes, gt_cls)
+        records.append(
+            {
+                "filename": meta["filename"],
+                "path": img_p,
+                "source": meta["source"],
+                "weather": meta["weather"],
+                "img_wh": (img_w, img_h),
+                "gt_cls": gt_cls,
+                "gt_boxes": gt_boxes,
+                "pred_boxes": fused_boxes,
+                "pred_conf": fused_scores,
+                "pred_cls": fused_cls,
+                "tp10": tp10,
+            }
+        )
+
+    elapsed = time.time() - t0
+    overall = compute_subset_metrics(records)
+    by_source = {
+        src: compute_subset_metrics([r for r in records if r["source"] == src])
+        for src in SOURCE_ORDER
+        if any(r["source"] == src for r in records)
+    }
+    by_weather = {
+        w: compute_subset_metrics([r for r in records if r["source"] == "ua_detrac" and r["weather"] == w])
+        for w in WEATHER_ORDER
+        if any(r["source"] == "ua_detrac" and r["weather"] == w for r in records)
+    }
+
+    print("\n" + "=" * 72)
+    print(f"  WBF ENSEMBLE EVALUATION ({len(args.weights)} models, weights={model_weights}, iou_thr={args.iou_thr})")
+    print("=" * 72)
+    print(
+        f"OVERALL ({overall['images']} imgs, {overall['gt_boxes']} boxes): "
+        f"mAP@50={overall['mAP50']:.4f} | mAP@50-95={overall['mAP50_95']:.4f} | "
+        f"P={overall['precision']:.4f} | R={overall['recall']:.4f}"
+    )
+    print(f"{'Class':<14} | {'Precision':>10} | {'Recall':>10} | {'mAP@50':>10} | {'mAP@50-95':>10}")
+    print("-" * 66)
+    for cname in CLASS_ORDER:
+        cm = overall["per_class"].get(cname)
+        if cm:
+            print(
+                f"{cname:<14} | {cm['precision']:>10.4f} | {cm['recall']:>10.4f} | "
+                f"{cm['mAP50']:>10.4f} | {cm['mAP50_95']:>10.4f}"
+            )
+    if by_source:
+        print("\nBy Source Domain:")
+        for src, sm in by_source.items():
+            cls_str = ", ".join(f"{c}={v['mAP50']:.3f}" for c, v in sm["per_class"].items())
+            print(f"  {src:<10} ({sm['images']:>4} imgs): mAP50={sm['mAP50']:.4f} | mAP50-95={sm['mAP50_95']:.4f} | {cls_str}")
+    if by_weather:
+        print("\nBy UA-DETRAC Weather:")
+        for w, wm in by_weather.items():
+            print(f"  {w:<10} ({wm['images']:>4} imgs): mAP50={wm['mAP50']:.4f} | mAP50-95={wm['mAP50_95']:.4f}")
+    print(f"\nCompleted in {elapsed:.1f}s")
+
+    if args.out_json:
+        payload = {
+            "weights": [str(w).replace("\\", "/") for w in args.weights],
+            "model_weights": model_weights,
+            "iou_thr": args.iou_thr,
+            "imgsz": args.imgsz,
+            "augment": args.augment,
+            "elapsed_seconds": round(elapsed, 2),
+            "overall": overall,
+            "by_source": by_source,
+            "by_weather": by_weather,
+        }
+        args.out_json.parent.mkdir(parents=True, exist_ok=True)
+        args.out_json.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        print(f"Saved JSON report: {args.out_json}")
+
+
+def run_visual_inference(args: argparse.Namespace) -> None:
+    """Run WBF ensemble visual prediction on a single real-world test image."""
+    import torch
+    from ultralytics import YOLO
+
+    orig_bgr = load_image_unicode(args.image)
+    model_weights = args.model_weights if args.model_weights else [1.0] * len(args.weights)
+    if len(model_weights) != len(args.weights):
+        raise ValueError("--model-weights length must match --weights length.")
+
+    class_confs = parse_class_conf_arg(args.class_conf, args.conf)
+    device = _resolve_device(args.device)
+    use_half = torch.cuda.is_available() and device != "cpu" and not args.augment
+
+    boxes_list: list[np.ndarray] = []
+    scores_list: list[np.ndarray] = []
+    labels_list: list[np.ndarray] = []
+
+    for w_path in args.weights:
+        model = YOLO(str(w_path))
+        res = model.predict(
+            source=orig_bgr,
+            imgsz=args.imgsz,
+            conf=0.001,
+            iou=0.65,
+            max_det=300,
+            augment=args.augment,
+            half=use_half,
+            device=device,
+            verbose=False,
+        )[0]
+        if res.boxes is not None and len(res.boxes) > 0:
+            boxes_list.append(res.boxes.xyxy.cpu().numpy().astype(np.float32))
+            scores_list.append(res.boxes.conf.cpu().numpy().astype(np.float32))
+            labels_list.append(res.boxes.cls.cpu().numpy().astype(np.int32))
+        else:
+            boxes_list.append(np.zeros((0, 4), dtype=np.float32))
+            scores_list.append(np.zeros((0,), dtype=np.float32))
+            labels_list.append(np.zeros((0,), dtype=np.int32))
+
+    fused_boxes, fused_scores, fused_cls = weighted_boxes_fusion_single_image(
+        boxes_list=boxes_list,
+        scores_list=scores_list,
+        labels_list=labels_list,
+        weights=model_weights,
+        iou_thr=args.iou_thr,
+        skip_box_thr=0.001,
+    )
+
+    detections: list[dict] = []
+    for box, score, cid in zip(fused_boxes, fused_scores, fused_cls):
+        cid_i = int(cid)
+        cname = CLASS_NAMES.get(cid_i, str(cid_i))
+        thr = class_confs.get(cname, args.conf)
+        if float(score) < thr:
+            continue
+        detections.append(
+            {
+                "class_id": cid_i,
+                "class_name": cname,
+                "confidence": round(float(score), 4),
+                "bbox_xyxy": [round(float(v), 2) for v in box],
+            }
+        )
+
+    detections.sort(key=lambda d: d["confidence"], reverse=True)
+    counts_counter = Counter(d["class_name"] for d in detections)
+    counts = {cls: counts_counter.get(cls, 0) for cls in CLASS_ORDER}
+    mean_confs = {
+        cls: round(float(np.mean([d["confidence"] for d in detections if d["class_name"] == cls])), 4)
+        if counts[cls] > 0
+        else 0.0
+        for cls in CLASS_ORDER
+    }
+
+    pred_bgr = draw_detections(orig_bgr, detections)
+    save_image_unicode(args.out_pred, pred_bgr)
+    build_comparison_figure(
+        orig_bgr=orig_bgr,
+        pred_bgr=pred_bgr,
+        counts=counts,
+        mean_confs=mean_confs,
+        conf_thresh=args.conf,
+        imgsz=args.imgsz,
+        out_path=args.out_comparison,
+        model_label=args.model_label,
+        augment=args.augment,
+    )
+
+    report = {
+        "image": str(args.image).replace("\\", "/"),
+        "image_size_hw": [int(orig_bgr.shape[0]), int(orig_bgr.shape[1])],
+        "weights": [str(w).replace("\\", "/") for w in args.weights],
+        "model_weights": model_weights,
+        "inference_params": {
+            "imgsz": args.imgsz,
+            "conf": args.conf,
+            "class_conf": class_confs,
+            "iou_thr": args.iou_thr,
+            "augment": args.augment,
+        },
+        "total_detections": len(detections),
+        "counts_by_class": counts,
+        "mean_confidence_by_class": mean_confs,
+        "detections": detections,
+    }
+    args.out_json_dets.parent.mkdir(parents=True, exist_ok=True)
+    args.out_json_dets.write_text(json.dumps(report, indent=2), encoding="utf-8")
+
+    print(f"WBF total detections: {len(detections)}")
+    for cls in CLASS_ORDER:
+        print(f"  - {cls:<10}: {counts[cls]:>3} (mean conf: {mean_confs[cls]:.3f})")
+    print(f"Saved prediction:  {args.out_pred}")
+    print(f"Saved comparison:  {args.out_comparison}")
+    print(f"Saved JSON report: {args.out_json_dets}")
+
+
+def run_self_test() -> None:
+    """Unit-test WBF weighted averaging, class isolation, and empty inputs."""
+    # 1. Empty inputs
+    eb, es, el = weighted_boxes_fusion_single_image([], [], [])
+    assert len(eb) == 0 and len(es) == 0 and len(el) == 0
+
+    # 2. Overlapping boxes from 2 weighted models (weights 2.0 and 1.0)
+    # Model 0: car box [10, 10, 50, 50], score 0.90 -> ws = 1.80
+    # Model 1: car box [13, 13, 53, 53], score 0.60 -> ws = 0.60
+    # Same location, different class (truck) from Model 1 -> must NOT merge!
+    b0 = np.array([[10.0, 10.0, 50.0, 50.0]], dtype=np.float32)
+    s0 = np.array([0.90], dtype=np.float32)
+    l0 = np.array([0], dtype=np.int32)
+
+    b1 = np.array([[13.0, 13.0, 53.0, 53.0], [10.0, 10.0, 50.0, 50.0]], dtype=np.float32)
+    s1 = np.array([0.60, 0.75], dtype=np.float32)
+    l1 = np.array([0, 3], dtype=np.int32)
+
+    fb, fs, fl = weighted_boxes_fusion_single_image(
+        [b0, b1], [s0, s1], [l0, l1], weights=[2.0, 1.0], iou_thr=0.55, skip_box_thr=0.001
+    )
+    assert len(fb) == 2, f"Expected 2 fused boxes (car merged, truck separate), got {len(fb)}"
+    assert fl.tolist() == [0, 3], f"Expected sorted labels [0, 3], got {fl.tolist()}"
+
+    # Exact weighted average check for car: (1.80*[10,10,50,50] + 0.60*[13,13,53,53]) / 2.40 = [10.75, 10.75, 50.75, 50.75]
+    expected_car_box = np.array([10.75, 10.75, 50.75, 50.75], dtype=np.float32)
+    assert np.allclose(fb[0], expected_car_box, atol=1e-4), f"Unexpected fused box: {fb[0]}"
+    # Score check: (1.80 + 0.60) / (2.0 + 1.0) = 0.80; truck: (0.75 * 1.0) / 3.0 = 0.25
+    assert np.isclose(fs[0], 0.80, atol=1e-5), f"Expected 0.80, got {fs[0]}"
+    assert np.isclose(fs[1], 0.25, atol=1e-5), f"Expected 0.25, got {fs[1]}"
+
+    # 3. Invalid --class-conf / weights check
+    parsed = parse_class_conf_arg("car=0.44,motorcycle=0.36,bus=0.52,truck=0.42", 0.30)
+    assert parsed["bus"] == 0.52 and parsed["motorcycle"] == 0.36
+
+    print("PASS: evaluate_wbf_ensemble.py self-test succeeded.")
+
+
+def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    p = argparse.ArgumentParser(description="Multi-model Weighted Boxes Fusion (WBF) ensemble evaluator.")
+    p.add_argument("--weights", nargs="+", type=Path, default=[], help="Paths to 2+ YOLO .pt weights.")
+    p.add_argument("--model-weights", nargs="+", type=float, default=None, help="Optional relative WBF weights per model.")
+    p.add_argument("--imgsz", type=int, default=800)
+    p.add_argument("--iou-thr", type=float, default=0.55, help="WBF cluster IoU threshold (default: 0.55).")
+    p.add_argument("--augment", action="store_true", help="Enable Ultralytics Test-Time Augmentation (TTA).")
+    p.add_argument("--batch", type=int, default=8)
+    p.add_argument("--device", type=str, default="")
+
+    # Benchmark mode
+    p.add_argument("--dataset-dir", type=Path, default=None, help="Dataset directory for validation benchmark mode.")
+    p.add_argument("--out-json", type=Path, default=None, help="Output JSON path for benchmark metrics.")
+
+    # Visual inference mode
+    p.add_argument("--image", type=Path, default=None, help="Single image path for visual inference mode.")
+    p.add_argument("--out-pred", type=Path, default=Path("docs/wbf_prediction.jpg"))
+    p.add_argument("--out-comparison", type=Path, default=Path("docs/wbf_comparison.jpg"))
+    p.add_argument("--out-json-dets", type=Path, default=Path("docs/wbf_detections.json"))
+    p.add_argument("--conf", type=float, default=0.30, help="Default fused confidence threshold for visual inference.")
+    p.add_argument("--class-conf", type=str, default=None, help="Optional per-class conf, e.g. car=0.44,motorcycle=0.36,bus=0.52,truck=0.42")
+    p.add_argument("--model-label", type=str, default="WBF Ensemble")
+
+    p.add_argument("--self-test", action="store_true", help="Run built-in unit tests and exit.")
+    return p.parse_args(argv)
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    args = parse_args(argv)
+    if args.self_test:
+        run_self_test()
+        return
+
+    if not args.weights:
+        raise ValueError("--weights is required unless --self-test is passed.")
+    if args.dataset_dir is None and args.image is None:
+        raise ValueError("Provide either --dataset-dir (benchmark mode) or --image (visual inference mode).")
+
+    if args.dataset_dir is not None:
+        run_benchmark(args)
+    if args.image is not None:
+        run_visual_inference(args)
+
+
+if __name__ == "__main__":
+    main()
