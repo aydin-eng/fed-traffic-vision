@@ -25,10 +25,15 @@ Our primary production model ([`notebooks/02_centralized_4source_yolo11m_960.ipy
 | **v1 Baseline** (`YOLO11n`, 640px) | UA-DETRAC only | 68.40% | 49.10% | 86.30% | 0.00% | 81.50% | 37.40% | 31 vehicles (`0 bus`) |
 | **Phase 1** (`YOLO11s`, 800px) | 3-Source (DETRAC + MIO-TCD + COCO) | 87.79% | 67.36% | 93.97% | 83.96% | 93.40% | 79.83% | 32 vehicles (`3 bus`) |
 | **Primary — Phase 1.5 Std** (`YOLO11m`, 800px) | **4-Source (+ VisDrone filtered)** | **89.96%** | **68.74%** | **94.97%** | 83.97% | **94.55%** | **86.35%** | 56 vehicles (`4 bus`, `13 truck`) |
-| **Primary — Phase 1.5 TTA** (`YOLO11m`, 800px) | **4-Source (+ VisDrone filtered)** | **🏆 90.65%** | **🏆 69.69%** | **🏆 94.99%** | **🏆 84.48%** | **🏆 95.54%** | **🏆 87.58%** | **60 vehicles (`41 car, 15 truck, 4 bus`)** |
-| *Stage-2 Ablation* (`YOLO11m`, 960px `AdamW`, 15 ep) | *4-Source (+ moto/bus aug)* | *88.62% / 89.50%* | *67.66% / 69.12%* | *94.62%* | *84.39% (R: 78.3%)* | *94.31%* | *84.69%* | *50 vehicles TTA (`4 bus`)* |
+| **Primary — Phase 1.5 TTA** (`YOLO11m`, 800px) | **4-Source (+ VisDrone filtered)** | **🏆 90.65%** | 69.69% | 94.99% | **🏆 84.48%** | 95.54% | 87.58% | 60 vehicles (`41 car, 15 truck, 4 bus`) |
+| *Stage-2 Ablation* (`YOLO11m`, 960px `AdamW`, 15 ep) | *4-Source (+ moto/bus aug)* | *88.62% / 89.50%* | *67.66% / 69.12%* | *94.62%* | *84.39%* | *94.31%* | *84.69%* | *50 vehicles TTA (`4 bus`)* |
+| `YOLO11m-P2` (Stride-4 `P2`, 800px Std / TTA) | 4-Source (COCO cleaned + 12px VisDrone) | 88.31% / 88.54% | 67.56% / 68.11% | 94.51% / 94.13% | 81.23% / 81.58% | 94.49% / 94.65% | 82.99% / 83.81% | 47 vehicles TTA (`6 bus, 16 truck`) |
+| **Scaled `YOLO11l` Std** (`800px`, 40 ep) | **Scaled 4-Source (`13,810` train)** | **90.32%** *(P: 🏆 91.76%)* | **69.33%** | **95.01%** | 82.92% | **🏆 96.15%** | **87.20%** | — |
+| **Scaled `YOLO11l` TTA** (`800px`, 40 ep) | **Scaled 4-Source (`13,810` train)** | **90.63%** *(P: 90.55%)* | **🏆 70.02%** | **🏆 95.13%** | 83.69% | **95.87%** | **🏆 87.81%** | **61 vehicles (`44 car, 12 truck, 5 bus`)** |
+| **WBF 3-Model Ensemble** (`11l + 11m + 11m-P2`, TTA)\* | Unified 4-Source (`iou_thr=0.55`) | *89.09%\** *(vs 87.60%)* | *66.12%\** | *94.33%\** | *81.08%\** | *94.54%\** | *86.41%\** | **🏆 63 vehicles (`42 car, 16 truck, 5 bus`)** |
 
-> **Why Phase 1.5 (`800px`, `MuSGD`) is our Primary Model:** It achieves the highest overall `mAP@50` (**90.65%**), highest `mAP@50-95` (**69.69%**), strongest `truck` (`87.58%`) and `bus` (`95.54%`) accuracy, and highest dense highway detection recall (**60 vehicles** on `test_photo.jpg`). Stage-2 (`03_stage2_finetune_yolo11m_960.ipynb`) is retained in the repo as a documented ablation experiment.
+> **Why Phase 1.5 (`YOLO11m`) & Scaled `YOLO11l` Share Top Honors:** Phase 1.5 (`800px`, `MuSGD`) edges ahead on overall `mAP@50` TTA (**90.65%** vs **90.63%**) thanks to stronger `motorcycle` recall, while **Scaled `YOLO11l @ 800px`** sets all-time records in **`mAP@50-95` (`70.02%`)**, **Standard `mAP@50` (`90.32%`)**, **Precision (`91.76%` Std / `90.55%` TTA)**, and **`car` (`95.13%`), `bus` (`96.15%` Std / `95.87%` TTA), `truck` (`87.81%`)** accuracy.  
+> \* *Note on WBF row:* `evaluate_wbf_ensemble.py` uses standalone 10-IoU matching where single-model Phase 1.5 scores `87.60%` `mAP@50`; under the exact same evaluator, 3-model WBF gains **`+1.49` mAP@50 points** (`89.09%`) and highest real-world recall (`63` highway / `86` intersection vehicles).
 
 ### Per-Class Validation Performance (Primary `YOLO11m @ 800px`, TTA)
 
@@ -74,6 +79,36 @@ Running [`src/analyze_errors_and_domains.py`](src/analyze_errors_and_domains.py)
 * **Data-Driven Upgrade (`YOLO11m-P2` + COCO Cleaner):** [`configs/yolo11m-p2.yaml`](configs/yolo11m-p2.yaml) adds a `stride=4` `P2` detection head (`200×200` map), while [`src/data/clean_coco_traffic.py`](src/data/clean_coco_traffic.py) removes 341 non-traffic COCO close-ups/piles from `train` while keeping the `1,535`-image `val` split untouched.
 
 ![Cross-Domain, Weather & Object-Size Diagnostic Chart](docs/error_analysis/domain_weather_chart.jpg)
+
+---
+
+## 🚀 Scaled `YOLO11l @ 800px` & Multi-Model WBF Ensemble Results
+
+To test real-data scaling ([`notebooks/05_yolo11l_scaled_4source.ipynb`](notebooks/05_yolo11l_scaled_4source.ipynb)), we expanded `train` from `11,010` to **`13,810` real frames** (`4,000` COCO minority + `3,000` VisDrone + `3,910` MIO-TCD + `2,900` UA-DETRAC) while keeping the **`1,535`-image `val` split untouched**, then trained **`YOLO11l`** (`25.3M` params, `40 epochs`) and fused all three complementary detectors (`YOLO11l + Phase 1.5 YOLO11m + YOLO11m-P2`, weights `1.3 : 1.0 : 0.9`) via [`src/evaluate_wbf_ensemble.py`](src/evaluate_wbf_ensemble.py):
+
+### `YOLO11l @ 800px` Per-Class Validation Results (TTA / Standart)
+
+| Class | Precision (Std / TTA) | Recall (Std / TTA) | **mAP@50 (Std / TTA)** | **mAP@50-95 (Std / TTA)** |
+|---|---:|---:|---:|---:|
+| **`car`** | **94.14%** / 94.12% | 90.27% / 90.00% | 95.01% / **🏆 95.13%** | 71.89% / 71.81% |
+| **`motorcycle`** | 89.76% / **90.17%** | 70.22% / 70.20% | 82.92% / 83.69% | 52.39% / 54.49% |
+| **`bus`** | **94.26%** / 90.38% | 90.99% / **92.02%** | **🏆 96.15%** / 95.87% | **🏆 84.52%** / 83.95% |
+| **`truck`** | **88.89%** / 87.52% | 74.32% / 75.99% | 87.20% / **🏆 87.81%** | 68.51% / **🏆 69.83%** |
+| **ALL (Mean)** | **🏆 91.76%** / 90.55% | 81.45% / 82.05% | **90.32%** / **90.63%** | 69.33% / **🏆 70.02%** |
+
+### Cross-Domain & Real-World Gains via WBF 3-Model Ensemble (`docs/yolo11l_scaled_results/`)
+
+* **Validation Domain Jumps (vs Phase 1.5 under identical `predict` 10-IoU eval):** `ua_detrac` **`96.42%`** (`95.49%` → `+0.93`), `mio_tcd` **`93.48%`** (`92.83%` → `+0.65`), `coco2017` **`66.29%`** (`59.14%` → **`+7.15` pts**!), `night` **`94.22%`** (`90.50%` → **`+3.72` pts**!), overall Recall **`84.41%`**.
+* **Multi-Lane Highway ([`test_photo.jpg`](test_photo.jpg)):** **`YOLO11l`** detects **61 vehicles** (`44 car, 5 bus, 12 truck`); **WBF Ensemble** reaches **63 vehicles** (`42 car, 5 bus, 16 truck`, `bus` avg `0.750`).
+* **Dense Urban Intersection ([`image.png`](image.png)):** **`YOLO11l`** detects **70 vehicles** (`58 car, 9 moto, 1 bus, 2 truck`); **WBF Ensemble** reaches **86 vehicles** (`65 car, 18 motorcycle, 1 bus, 2 truck`).
+
+| WBF 3-Model Ensemble — Highway (`test_photo.jpg`) | WBF 3-Model Ensemble — Intersection (`image.png`) |
+|---|---|
+| ![WBF Highway Comparison](docs/yolo11l_scaled_results/highway_wbf_comparison.jpg) | ![WBF Intersection Comparison](docs/yolo11l_scaled_results/intersection_wbf_comparison.jpg) |
+
+| `YOLO11l` Scaled Training Curves (Epoch 30–40 Resume) | `YOLO11l` Normalized Confusion Matrix |
+|---|---|
+| ![YOLO11l Training Curves](docs/yolo11l_scaled_results/results.png) | ![YOLO11l Confusion Matrix](docs/yolo11l_scaled_results/confusion_matrix_normalized.png) |
 
 ---
 
@@ -170,7 +205,8 @@ fed-traffic-vision/
 │   ├── test_photo_2_detections.json             # Structured bounding-box & confidence report (image.png)
 │   ├── error_analysis/                          # Domain/weather charts, thresholds & top error cases
 │   ├── phase1_results/                          # Phase 1 (YOLO11s 3-source) baseline archive
-│   └── phase1_5_results/                        # Primary (YOLO11m 4-source) plots, metrics & visuals
+│   ├── phase1_5_results/                        # Primary (YOLO11m 4-source) plots, metrics & visuals
+│   └── yolo11l_scaled_results/                  # YOLO11l Scaled & WBF 3-Model Ensemble plots, metrics & visuals
 ├── notebooks/
 │   ├── 02_centralized_4source_yolo11m_960.ipynb # ★ PRIMARY: 4-source YOLO11m @ 800px (90.65% mAP@50)
 │   ├── 05_yolo11l_scaled_4source.ipynb          # Final Upgrade: YOLO11l @ 800px + scaled data + WBF ensemble

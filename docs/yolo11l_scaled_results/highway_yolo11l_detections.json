@@ -1,0 +1,700 @@
+{
+  "image": "test_photo.jpg",
+  "image_size_hw": [
+    470,
+    652
+  ],
+  "weights": "runs/detect/runs/train/yolo11l_4source_scaled_800-2/weights/best.pt",
+  "inference_params": {
+    "imgsz": 800,
+    "conf": 0.3,
+    "iou": 0.45,
+    "augment": true
+  },
+  "total_detections": 61,
+  "counts_by_class": {
+    "car": 44,
+    "motorcycle": 0,
+    "bus": 5,
+    "truck": 12
+  },
+  "mean_confidence_by_class": {
+    "car": 0.6429,
+    "motorcycle": 0.0,
+    "bus": 0.7301,
+    "truck": 0.5143
+  },
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.9021,
+      "bbox_xyxy": [
+        455.82,
+        322.25,
+        519.5,
+        390.78
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.8796,
+      "bbox_xyxy": [
+        154.24,
+        333.33,
+        225.97,
+        400.04
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.8753,
+      "bbox_xyxy": [
+        512.0,
+        288.27,
+        571.12,
+        339.43
+      ]
+    },
+    {
+      "class_id": 2,
+      "class_name": "bus",
+      "confidence": 0.8745,
+      "bbox_xyxy": [
+        332.64,
+        178.1,
+        384.6,
+        252.76
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.8743,
+      "bbox_xyxy": [
+        228.38,
+        350.98,
+        317.14,
+        433.2
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.8557,
+      "bbox_xyxy": [
+        365.33,
+        322.51,
+        436.68,
+        395.37
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.8546,
+      "bbox_xyxy": [
+        451.59,
+        263.02,
+        505.3,
+        307.97
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.8535,
+      "bbox_xyxy": [
+        167.99,
+        295.98,
+        235.81,
+        345.16
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "truck",
+      "confidence": 0.8418,
+      "bbox_xyxy": [
+        279.77,
+        245.23,
+        345.81,
+        340.3
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.8349,
+      "bbox_xyxy": [
+        399.36,
+        284.8,
+        454.1,
+        335.51
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "truck",
+      "confidence": 0.8277,
+      "bbox_xyxy": [
+        232.75,
+        201.54,
+        293.29,
+        274.77
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.8236,
+      "bbox_xyxy": [
+        25.13,
+        317.91,
+        112.94,
+        402.88
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.8012,
+      "bbox_xyxy": [
+        390.03,
+        256.75,
+        435.86,
+        299.7
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.7968,
+      "bbox_xyxy": [
+        70.86,
+        350.13,
+        160.18,
+        431.31
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.7938,
+      "bbox_xyxy": [
+        290.28,
+        316.11,
+        349.74,
+        392.75
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.7905,
+      "bbox_xyxy": [
+        371.51,
+        357.92,
+        462.4,
+        435.26
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.7864,
+      "bbox_xyxy": [
+        189.82,
+        225.9,
+        228.5,
+        260.41
+      ]
+    },
+    {
+      "class_id": 2,
+      "class_name": "bus",
+      "confidence": 0.7752,
+      "bbox_xyxy": [
+        507.63,
+        128.57,
+        542.67,
+        165.68
+      ]
+    },
+    {
+      "class_id": 2,
+      "class_name": "bus",
+      "confidence": 0.755,
+      "bbox_xyxy": [
+        451.87,
+        110.41,
+        476.11,
+        129.09
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.7474,
+      "bbox_xyxy": [
+        444.34,
+        195.05,
+        475.34,
+        221.59
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.7463,
+      "bbox_xyxy": [
+        211.61,
+        264.87,
+        260.76,
+        308.45
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.7306,
+      "bbox_xyxy": [
+        461.01,
+        227.72,
+        503.19,
+        259.47
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.7182,
+      "bbox_xyxy": [
+        73.4,
+        295.86,
+        138.03,
+        349.88
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "truck",
+      "confidence": 0.7132,
+      "bbox_xyxy": [
+        441.79,
+        159.83,
+        476.98,
+        201.79
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.7069,
+      "bbox_xyxy": [
+        102.46,
+        260.62,
+        162.49,
+        312.2
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.6776,
+      "bbox_xyxy": [
+        391.99,
+        239.24,
+        435.26,
+        273.73
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.6747,
+      "bbox_xyxy": [
+        568.21,
+        157.98,
+        592.97,
+        173.97
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.6701,
+      "bbox_xyxy": [
+        475.98,
+        243.44,
+        519.5,
+        280.24
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.642,
+      "bbox_xyxy": [
+        0.57,
+        376.72,
+        27.42,
+        436.72
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.6317,
+      "bbox_xyxy": [
+        401.64,
+        222.13,
+        439.92,
+        256.06
+      ]
+    },
+    {
+      "class_id": 2,
+      "class_name": "bus",
+      "confidence": 0.6292,
+      "bbox_xyxy": [
+        296.75,
+        139.28,
+        337.54,
+        202.22
+      ]
+    },
+    {
+      "class_id": 2,
+      "class_name": "bus",
+      "confidence": 0.6167,
+      "bbox_xyxy": [
+        551.4,
+        127.65,
+        588.8,
+        163.75
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.6064,
+      "bbox_xyxy": [
+        530.66,
+        172.77,
+        552.79,
+        189.88
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.6062,
+      "bbox_xyxy": [
+        207.55,
+        202.46,
+        237.31,
+        233.91
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.602,
+      "bbox_xyxy": [
+        157.7,
+        238.7,
+        203.02,
+        282.29
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.6005,
+      "bbox_xyxy": [
+        415.51,
+        147.46,
+        437.47,
+        165.04
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "truck",
+      "confidence": 0.5623,
+      "bbox_xyxy": [
+        351.28,
+        126.88,
+        377.58,
+        154.46
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.5473,
+      "bbox_xyxy": [
+        405.01,
+        170.03,
+        428.78,
+        192.75
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.5414,
+      "bbox_xyxy": [
+        389.28,
+        167.35,
+        409.3,
+        185.77
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "truck",
+      "confidence": 0.5282,
+      "bbox_xyxy": [
+        278.79,
+        190.42,
+        314.96,
+        233.2
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.5178,
+      "bbox_xyxy": [
+        47.59,
+        406.57,
+        136.07,
+        469.45
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.5121,
+      "bbox_xyxy": [
+        419.68,
+        165.64,
+        436.99,
+        182.57
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.5099,
+      "bbox_xyxy": [
+        323.05,
+        230.02,
+        358.78,
+        265.68
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.5088,
+      "bbox_xyxy": [
+        470.63,
+        127.73,
+        484.07,
+        138.44
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.4891,
+      "bbox_xyxy": [
+        397.28,
+        185.98,
+        423.07,
+        207.89
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.4766,
+      "bbox_xyxy": [
+        262.62,
+        167.65,
+        287.65,
+        192.77
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.4762,
+      "bbox_xyxy": [
+        570.92,
+        174.83,
+        593.98,
+        194.2
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "truck",
+      "confidence": 0.4618,
+      "bbox_xyxy": [
+        342.42,
+        122.3,
+        356.82,
+        146.0
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.4513,
+      "bbox_xyxy": [
+        405.48,
+        137.43,
+        421.51,
+        152.84
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.4069,
+      "bbox_xyxy": [
+        402.63,
+        206.71,
+        435.02,
+        235.38
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "truck",
+      "confidence": 0.4039,
+      "bbox_xyxy": [
+        317.45,
+        109.02,
+        343.06,
+        133.19
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.3988,
+      "bbox_xyxy": [
+        399.63,
+        195.32,
+        429.28,
+        221.77
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.3932,
+      "bbox_xyxy": [
+        473.74,
+        210.11,
+        505.42,
+        240.98
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "truck",
+      "confidence": 0.3903,
+      "bbox_xyxy": [
+        486.3,
+        124.28,
+        511.22,
+        151.96
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "truck",
+      "confidence": 0.3838,
+      "bbox_xyxy": [
+        361.19,
+        164.17,
+        389.38,
+        198.48
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "truck",
+      "confidence": 0.3831,
+      "bbox_xyxy": [
+        307.66,
+        244.48,
+        358.26,
+        303.15
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.3628,
+      "bbox_xyxy": [
+        240.56,
+        188.0,
+        268.2,
+        206.58
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "truck",
+      "confidence": 0.3447,
+      "bbox_xyxy": [
+        356.41,
+        145.17,
+        375.53,
+        160.79
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "truck",
+      "confidence": 0.3304,
+      "bbox_xyxy": [
+        384.54,
+        133.66,
+        401.5,
+        153.38
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.3074,
+      "bbox_xyxy": [
+        335.85,
+        160.96,
+        346.0,
+        171.71
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "car",
+      "confidence": 0.3034,
+      "bbox_xyxy": [
+        319.4,
+        195.14,
+        337.63,
+        217.92
+      ]
+    }
+  ]
+}
