@@ -33,7 +33,8 @@ Our latest final model ([`notebooks/05_yolo11l_scaled_4source.ipynb`](notebooks/
 | **★ Latest — WBF 3-Model Ensemble** (`11l + 11m + 11m-P2`, TTA)\* | Unified 4-Source (`iou_thr=0.55`) | *89.09%\** *(vs 87.60%)* | *66.12%\** | *94.33%\** | *81.08%\** | *94.54%\** | *86.41%\** | **🏆 63 vehicles (`42 car, 16 truck, 5 bus`)** |
 
 > **Why Scaled `YOLO11l` + WBF Ensemble Is Our Final Production Choice:** **Scaled `YOLO11l @ 800px`** achieves the project's first **`70.02% mAP@50-95`**, highest **Standard `mAP@50` (`90.32%`)**, highest **Precision (`91.76%` Std / `90.55%` TTA)**, and strongest `car` (`95.13%`), `bus` (`96.15%` Std / `95.87%` TTA), and `truck` (`87.81%`) scores — virtually matching Phase 1.5's `90.65%` TTA `mAP@50` (`90.63%`) with tighter box localization. Combining all three complementary checkpoints (`11l + 11m + 11m-P2`, weights `1.3 : 1.0 : 0.9`) via **WBF** further lifts real-world recall and challenging-domain robustness.  
-> \* *Note on WBF row:* `evaluate_wbf_ensemble.py` uses standalone 10-IoU matching where single-model Phase 1.5 scores `87.60%` `mAP@50`; under the exact same evaluator, 3-model WBF gains **`+1.49` mAP@50 points** (`89.09%`) and achieves the highest overall Recall (`84.41%`).
+> \* *Note on WBF row:* `evaluate_wbf_ensemble.py` uses standalone 10-IoU matching where single-model Phase 1.5 scores `87.60%` `mAP@50`; under the exact same evaluator, 3-model WBF gains **`+1.49` mAP@50 points** (`89.09%`) and achieves the highest overall Recall (`84.41%`).  
+> 🔜 **Next Planned Experiment (Next Week):** Train an NMS-free Vision Transformer (**`RT-DETR-l`**) on the same 4-source dataset for a direct **CNN (`YOLO11l`) vs. Transformer (`RT-DETR-l`)** comparison and fuse them via **Cross-Architecture WBF Ensemble** (`YOLO11l + RT-DETR-l`).
 
 ### Per-Class Validation Performance (Latest `YOLO11l @ 800px`, Std / TTA)
 
@@ -127,6 +128,7 @@ python src/data/build_unified_dataset.py --detrac-images-zip DETRAC-Images.zip -
 * **VisDrone2019-DET Quality-Filtered (`src/data/prepare_visdrone.py`):** Adds `3,000` elevated/overpass high-density highway scenes while filtering sub-14px noisy specks and heavily occluded (`occlusion == 2`) boxes.
 * **Phase 1.5 Baseline (`notebooks/02_centralized_4source_yolo11m_960.ipynb`):** `YOLO11m @ 800px` achieving **90.65% mAP@50 (TTA)** / **89.96% (Standard)** on the 1,535-image benchmark.
 * **Latest Final Model & WBF Ensemble (`notebooks/05_yolo11l_scaled_4source.ipynb` & `src/evaluate_wbf_ensemble.py`):** Scaled `YOLO11l @ 800px` (`13,810` train frames) achieving **70.02% mAP@50-95**, **91.76% Precision**, and **90.63% mAP@50 (TTA)**, plus 3-model WBF Ensemble (`11l + 11m + 11m-P2`) boosting cross-domain CCTV (`96.42%` / `93.48%`) and `night` (`94.22%`) robustness.
+* **Upcoming (Next Week — `RT-DETR-l` + `YOLO11l` Cross-Architecture WBF Ensemble):** Train an NMS-free Vision Transformer detector (**`RT-DETR-l`**) on the identical 1,535-image benchmark for a direct **CNN (`YOLO11l`) vs. Transformer (`RT-DETR-l`)** thesis comparison, then fuse both diverse architectures via **WBF** to target dense overlapping traffic and parked motorcycle clusters.
 
 ### Semester 2: Cross-Domain Federated Learning with Flower (`flwr`)
 Each dataset domain naturally models a realistic **Non-IID Federated Learning Client**:
