@@ -211,8 +211,14 @@ def run_benchmark(args: argparse.Namespace) -> None:
 
     t0 = time.time()
     for m_idx, w_path in enumerate(args.weights):
-        print(f"[{m_idx + 1}/{len(args.weights)}] Running inference: {w_path} (imgsz={args.imgsz}, TTA={args.augment})")
         model = YOLO(str(w_path))
+        is_rtdetr = model.__class__.__name__ == "RTDETR"
+        model_aug = args.augment and not is_rtdetr
+        model_half = use_half and not is_rtdetr
+        print(
+            f"[{m_idx + 1}/{len(args.weights)}] Running inference: {w_path} "
+            f"({'RT-DETR FP32' if is_rtdetr else 'YOLO'}, imgsz={args.imgsz}, TTA={model_aug})"
+        )
         for start in range(0, n_imgs, args.batch):
             batch_imgs = img_paths[start : start + args.batch]
             preds = model.predict(
@@ -221,8 +227,8 @@ def run_benchmark(args: argparse.Namespace) -> None:
                 conf=0.001,
                 iou=0.65,
                 max_det=300,
-                augment=args.augment,
-                half=use_half,
+                augment=model_aug,
+                half=model_half,
                 device=device,
                 verbose=False,
             )
@@ -346,14 +352,15 @@ def run_visual_inference(args: argparse.Namespace) -> None:
 
     for w_path in args.weights:
         model = YOLO(str(w_path))
+        is_rtdetr = model.__class__.__name__ == "RTDETR"
         res = model.predict(
             source=orig_bgr,
             imgsz=args.imgsz,
             conf=0.001,
             iou=0.65,
             max_det=300,
-            augment=args.augment,
-            half=use_half,
+            augment=args.augment and not is_rtdetr,
+            half=use_half and not is_rtdetr,
             device=device,
             verbose=False,
         )[0]

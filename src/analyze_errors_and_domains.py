@@ -504,11 +504,10 @@ def main() -> None:
     img_paths = [str(args.dataset_dir / "images" / "val" / r["filename"]) for r in val_meta]
     lbl_paths = [args.dataset_dir / "labels" / "val" / (Path(r["filename"]).stem + ".txt") for r in val_meta]
 
-    device = 0 if torch.cuda.is_available() else "cpu"
-    use_half = torch.cuda.is_available()
-    print(f"Running batched inference on {len(img_paths)} val images (device={device}, half={use_half}, batch={args.batch})...")
-
     model = YOLO(str(args.weights))
+    device = 0 if torch.cuda.is_available() else "cpu"
+    use_half = torch.cuda.is_available() and model.__class__.__name__ != "RTDETR"
+    print(f"Running batched inference on {len(img_paths)} val images (device={device}, half={use_half}, batch={args.batch})...")
     t0 = time.time()
     records: list[dict] = []
 
